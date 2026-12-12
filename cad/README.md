@@ -5,11 +5,12 @@ edges), Z-up with min Z = 0, and 55 × 77.5 mm in X/Y.
 
 | file | triangles | Z height | vent holes on the z = 0 face |
 |---|---|---|---|
-| `L12plus_base.stl` | 6,788 | 4.5 mm | **10 × Ø5.00 holes** in 2 columns × 5 rows, X 10.50–42.50, Y 6.00 / 13.00 |
-| `L12plus_lid.stl` | 36,180 | 13.0 mm | **6 round holes**: four Ø6.00, one Ø5.00, one Ø4.00, clustered at Y 63.77–70.23 |
+| `L12plus_base.stl` | 36,180 | 13.0 mm | **10 × Ø5.00 holes** in 2 columns × 5 rows, X 10.50–42.50, Y 6.00 / 13.00 |
+| `L12plus_lid.stl` | 6,788 | 4.5 mm | **6 round holes**: four Ø6.00, one Ø5.00, one Ø4.00, clustered at Y 63.77–70.23 |
 
 The maintainer's naming: **the lid has 6 holes, the base has 10**, and the base
-is the face. The STL filenames now match those part names. These are the
+is the face. The filenames follow the CAD exports: `L12plus_base.stl` is the
+13.0 mm base, `L12plus_lid.stl` is the 4.5 mm lid. These are the
 **larger round-hole** revision, chosen for printability. The small 1.09 × 1.09 mm
 **diamond vents are on the sides of the base only** — an older diamond-vent
 face/lid design is not published here.
