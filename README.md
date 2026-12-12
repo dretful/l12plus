@@ -47,10 +47,9 @@ Buying sources (AliExpress, as used for this build):
 | SHT40 board | <https://www.aliexpress.com/item/1005004721250216.html> |
 | DS18B20 waterproof probe, 1 m | <https://www.aliexpress.com/item/1005008024174225.html> |
 
-<img src="images/ld2412.jpg" width="160" alt="HLK-LD2412 radar module">
-<img src="images/esp32-c3-a12.jpg" width="160" alt="CORE-ESP32-C3 A12 board">
-<img src="images/sht40.jpg" width="160" alt="SHT40 board">
-<img src="images/ds18b20.jpg" width="160" alt="DS18B20 waterproof probes">
+| LD2412 radar | CORE-ESP32-C3 A12 | SHT40 | DS18B20 |
+|---|---|---|---|
+| <img src="images/ld2412.jpg" width="180" alt="HLK-LD2412 radar module"> | <img src="images/esp32-c3-a12.jpg" width="180" alt="CORE-ESP32-C3 A12 board"> | <img src="images/sht40.jpg" width="180" alt="SHT40 board"> | <img src="images/ds18b20.jpg" width="180" alt="DS18B20 waterproof probes"> |
 
 **Picking the right option.** The radar and ESP listings are multi-option listings, and the wrong SKU will not work with this template.
 
@@ -82,6 +81,13 @@ With a single DS18B20 you do **not** need its ROM address in advance — the one
 Stand the case on its **short side with the vented base facing the room**. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The base and lid have different vent patterns, so the hole layout tells you which way is which.
 
 Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 perimeters, no supports. CAD files in `cad/` are neutral formats (STL/DXF); see [cad/README.md](cad/README.md).
+
+### Build photos
+
+| | |
+|---|---|
+| <img src="images/case-face-6-holes.jpg" width="360" alt="Face with six vent holes"><br>The face with its six round vent holes; the ruler shows the long edge at ~77.5 mm. | <img src="images/case-base-usb.jpg" width="360" alt="Base with USB lead"><br>The base with its two-column vent grid and USB lead. |
+| <img src="images/case-internals.jpg" width="360" alt="Open case internals"><br>Inside: the double-wall divider, SHT40 in its heat-isolated chamber, ESP32-C3 and LD2412. | <img src="images/case-lid-vents.jpg" width="360" alt="Lid vent grid"><br>The lid and its vent grid — a different pattern from the face. |
 
 ## One template for all nodes
 
