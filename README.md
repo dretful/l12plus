@@ -1,0 +1,107 @@
+# L12plus
+
+A small, locally-built room sensor node: a `CORE-ESP32-C3 A12` board with a Hi-Link `HLK-LD2412` 24 GHz mmWave presence radar, plus an SHT40 temperature/humidity board and an optional DS18B20. It runs ESPHome and talks to Home Assistant over the native API — no cloud, no broker, no account.
+
+Author: Tony Goodwin — <https://github.com/dretful>
+
+## What it is for
+
+The node reports **presence, distance and motion energy** from the radar, **room temperature and humidity** from the SHT40, a **second temperature reference** from the DS18B20, and a **0–255 light value** from the radar's own photodiode. One cheap board replaces several separate sensors.
+
+The intention is to use those signals, in Home Assistant and in principle:
+
+| signal | planned use |
+|---|---|
+| Presence | occupancy, away detection, heating demand |
+| Light (0–255, in-case scale) | blind policy — summer shade, winter solar gain, close-when-away-and-dark, glare control |
+| Room temperature / humidity | overheating detection, A/C cooling logic |
+| Outside delta-T, sun/cloud | additional overheating inputs |
+| DS18B20 | room reference and calibration check |
+
+Those automations are **not part of this repo**. The covers and the A/C are separate work in progress.
+
+## Why it might be useful
+
+**Chip heat is not room temperature.** The ESP runs at ~51 °C while the room is ~20 °C. A plain "ESP Temperature" entity is useless as an ambient reading. The printed case has a vented, double-wall divider that puts the SHT40 in its own heat-isolated chamber. Measured on the prototype: SHT40 **24.23 °C**, DS18B20 on the floor **23.25 °C**, ESP chip **51.40 °C**. The chamber reads the room, not the processor.
+
+**Presence needs to be trustworthy.** mmWave detects a stationary person, unlike a PIR. Combined with temperature and light, that's enough to decide whether a room is occupied, whether it's overheating, and whether the sun is doing the heating.
+
+**The new radar firmware hides its light sensor.** `HLK-LD2412` modules with firmware `V1.26.25041209` don't auto-enable engineering mode and ignore the published UART commands; older `V1.24` modules do. The ESP therefore connects to the radar over BLE at each boot, sends three configuration frames, and thereafter reads the light byte from the engineering frames on UART. No phone app visit needed. See [docs/ble-boot-enable.md](docs/ble-boot-enable.md). Note this means the ESP holds a BLE connection to the radar, so the radar stops advertising and HLKRadarTool can't discover it — expected, not a fault.
+
+## Hardware
+
+| part | notes |
+|---|---|
+| `CORE-ESP32-C3 A12` | ESPHome board `lolin_c3_mini` |
+| `HLK-LD2412` | 24 GHz, UART 115200 8N1 |
+| SHT40 bare board | 13 × 10 mm, I²C `0x44`, pads VIN/GND/SCL/SDA |
+| DS18B20 | optional, on a 1 m wire |
+| 4.7 kΩ resistor | one per ESP, from GPIO3 to 3V3 |
+
+Buying sources: *AliExpress links to be added.* Choose the `CORE-ESP32-C3` option with a `CH343P` USB bridge, and a bare `LD2412` module (not an `LD2410S`, test kit or CH340 bundle). Upstream hardware documentation: <https://docs.screek.io/l12>, <https://screek.io/l12>, <https://github.com/screekworkshop/screek-human-sensor>.
+
+### Wiring
+
+See [docs/wiring.md](docs/wiring.md). Short version:
+
+| | pin |
+|---|---|
+| SHT40 VIN / GND | 3V3 / GND |
+| SHT40 SCL / SDA | GPIO4 / GPIO5 |
+| DS18B20 VDD / GND | 3V3 / GND |
+| DS18B20 DQ | GPIO3, with 4.7 kΩ pull-up to 3V3 |
+| Radar UART TX / RX | GPIO11 / GPIO7 |
+
+With a single DS18B20 you do **not** need its ROM address in advance — the one-wire hub scans at boot and prints the address in the log.
+
+### Case and mounting
+
+Stand the case on its **short side with the vented base facing the room**. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The base and lid have different vent patterns, so the hole layout tells you which way is which.
+
+Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 perimeters, no supports. CAD files in `cad/` are neutral formats (STL/DXF); see [cad/README.md](cad/README.md).
+
+## One template for all nodes
+
+`esphome/l12plus.yaml` is the shared body — the same pins, radar component, BLE provisioning, sensor set, logging and controls for every node. Nothing in it is node-specific.
+
+- `name: l12plus` and `friendly_name: L12plus` are fixed; `name_add_mac_suffix: true` gives each device a unique hostname from its own MAC.
+- `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Adopt** for a discovered board. On adoption it creates a per-node YAML, turns off `name_add_mac_suffix`, writes the discovered node name into `substitutions.name`, and leaves the body shared. No manual edits.
+- Extras (SHT40, DS18B20) are declared unconditionally. A node built without them just shows those entities as `unknown`; the basic presence/light node still works.
+- First flash is over USB; later updates are OTA. There is no `use_address` line to maintain.
+
+To adopt: publish this repo, flash the template once by USB, then in Home Assistant / ESPHome Device Builder choose **Adopt** on the discovered device. Give it an area at adoption; the area is a Home Assistant concept and does not affect the YAML.
+
+Local `secrets.yaml` (never published) needs:
+
+```
+wifi_ssid: ...
+wifi_password: ...
+ota_password: ...
+```
+
+### Strengths of the generic design
+
+- One validated config, one rollback path: a fix is made once and OTA'd to every node.
+- No radar MAC to look up: the ESP finds its own radar at boot by scanning for `HLK-LD2412_*` adverts, checking the name suffix against the last two bytes of that advert's MAC (`3258` ↔ `…32:58`), and picking the closest by signal strength. It sets the BLE client's address dynamically.
+- No per-sensor serial lookup: one DS18B20 needs no address.
+- Predictable names: fixed `friendly_name`, MAC suffix for uniqueness, area assigned in HA.
+- Boot hardware check logs what was found and what wasn't, so a bare-ESP build proves the generic claim without any config edits.
+
+## Logging
+
+`logger: INFO`, no hex dumps. Two readable lines, each written only when there's been a read:
+
+- `Presence: yes | Light: 13` — on a light read, rate-limited by the **Log Interval** control on the device page (1–60 s, default 60 s, restored across reboots).
+- `Room: 24.7C | RH: 38.9 | DS: 27.1C` — on the 60 s temperature poll.
+
+The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order.
+
+## Calibration
+
+The printed case attenuates the radar's light reading, so thresholds must be set on the **in-case** scale, not by copying an uncovered module's 0–255 numbers. See [docs/calibration.md](docs/calibration.md).
+
+## Licence and credits
+
+MIT — see [LICENSE](LICENSE). Upstream notices in [NOTICE](NOTICE).
+
+Based on the Screek L12 DIY YAML (MIT). This project is **not affiliated with or endorsed by Screek or Hi-Link**; "Screek" and "L12" are used descriptively to indicate compatibility. Hi-Link protocol documents are linked, not bundled, and product photos from vendors are not reproduced.

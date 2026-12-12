@@ -1,0 +1,9 @@
+secrets.yaml
+*.SLDPRT
+*.SLDASM
+*.SLDDRW
+~$*
+SCREEK_L13_SENSOR.stl*
+*.zip
+__pycache__/
+.DS_Store
