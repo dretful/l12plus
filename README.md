@@ -30,6 +30,33 @@ Those automations are **not part of this repo**. The covers and the A/C are sepa
 
 **The new radar firmware hides its light sensor.** `HLK-LD2412` modules with firmware `V1.26.25041209` don't auto-enable engineering mode and ignore the published UART commands; older `V1.24` modules do. The ESP therefore connects to the radar over BLE at each boot, sends three configuration frames, and thereafter reads the light byte from the engineering frames on UART. No phone app visit needed. See [docs/ble-boot-enable.md](docs/ble-boot-enable.md). Note this means the ESP holds a BLE connection to the radar, so the radar stops advertising and HLKRadarTool can't discover it — expected, not a fault.
 
+## Strengths of the generic design
+
+**The point:** you can build several of these nodes and never edit a YAML file
+for any individual one. The [template](esphome/l12plus.yaml) is published once;
+each node's card in ESPHome Device Builder is a few lines that point at it.
+This is a different way of working, and the strict naming rules are what keep
+it working across many nodes.
+
+- **One file to look after.** Change the template on GitHub once. The next time
+  you install any node, ESPHome reads the new template (it checks GitHub about
+  once a day). No per-node edits, no copying YAML between devices.
+- **No addresses to hunt down.** The ESP finds its own radar at boot from the
+  nearby `HLK-LD2412_*` Bluetooth name and picks the closest; a single DS18B20
+  needs no serial number typed into the config. Solder the wires and switch it
+  on.
+- **Naming stays predictable.** Leave **Friendly name (optional)** blank when
+  taking control: every node keeps the `L12plus` name and its hostname gets a
+  short suffix from its own MAC. You choose the room (Area) in Home Assistant.
+- **Missing parts don't stop it.** SHT40 and DS18B20 are declared for every
+  node, so a board built without them still boots — those entities just show as
+  unknown. The boot hardware check makes that obvious.
+- **You can see what's there.** About 70 seconds after boot the log prints a
+  hardware check saying whether the radar, SHT40 and DS18B20 were found, so a
+  bad solder joint shows up straight away.
+- **One place to undo a mistake.** If a change to the template goes wrong, you
+  fix that one published file rather than hunting through copies on each device.
+
 ## Hardware
 
 | part | notes |
@@ -246,10 +273,6 @@ d. **DO NOT change the name in Home Assistant, but set the area if you like**
    rewrite the entity IDs it created when the device was added, so the name and
    the IDs can end up disagreeing.
 
-If you later change the template on GitHub, click **INSTALL** on each node's
-card again and choose **On the network**. ESPHome checks GitHub about once a
-day, so every node picks up the change on its next install.
-
 Local `secrets.yaml` (never published) needs:
 
 ```
@@ -259,32 +282,43 @@ wifi_password: ...
 
 Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to that node's `substitutions` to override the published default.
 
-### Strengths of the generic design
+## Updating every node from the template
 
-**The point:** you can build several of these nodes and never edit a YAML file
-for any individual one. The [template](esphome/l12plus.yaml) is published once;
-each node's card in ESPHome Device Builder is a few lines that point at it.
-This is a different way of working, and the strict naming rules are what keep
-it working across many nodes.
+This is the payoff for all the naming rules above. The published
+[template](esphome/l12plus.yaml) is the only file you edit; no node holds a copy
+of it. Each node's card has a `packages:` line pointing at
+`github://dretful/l12plus/esphome/l12plus.yaml@main`.
 
-- **One file to look after.** Change the template on GitHub once. The next time
-  you install any node, ESPHome reads the new template (it checks GitHub about
-  once a day). No per-node edits, no copying YAML between devices.
-- **No addresses to hunt down.** The ESP finds its own radar at boot from the
-  nearby `HLK-LD2412_*` Bluetooth name and picks the closest; a single DS18B20
-  needs no serial number typed into the config. Solder the wires and switch it
-  on.
-- **Naming stays predictable.** Leave **Friendly name (optional)** blank when
-  taking control: every node keeps the `L12plus` name and its hostname gets a
-  short suffix from its own MAC. You choose the room (Area) in Home Assistant.
-- **Missing parts don't stop it.** SHT40 and DS18B20 are declared for every
-  node, so a board built without them still boots — those entities just show as
-  unknown. The boot hardware check makes that obvious.
-- **You can see what's there.** About 70 seconds after boot the log prints a
-  hardware check saying whether the radar, SHT40 and DS18B20 were found, so a
-  bad solder joint shows up straight away.
-- **One place to undo a mistake.** If a change to the template goes wrong, you
-  fix that one published file rather than hunting through copies on each device.
+**To change something everywhere:**
+
+1. Edit `esphome/l12plus.yaml` in the repo and push the commit to `main` — for
+   example a trivial change like a sensor name, or a bump to `project.version`.
+   Validate it first: a broken template breaks every node at once.
+2. On **each** node's card in ESPHome Device Builder, click **Install** → **On
+   the network**. No USB cable, no editing that node's YAML, no taking control
+   again.
+3. Each compile reads the same `@main` file, so all nodes end up on the same
+   config. With a build folder already present this is a few minutes per node,
+   plus 15–20 seconds for the OTA flash. Watch the logs afterwards.
+
+**The one-day cache.** ESPHome keeps a copy of the GitHub checkout and refreshes
+it about once a day (`refresh: 1d`). A compile inside that window says
+"Skipping update … will refresh on the next run after …" and still uses the old
+template. To get the change immediately, either wait for the refresh, or add
+`refresh: always` to that node's `packages:` entry — ESPHome's own log
+suggests this — but that is a per-node edit, which is what the design avoids.
+For a two-node test, waiting is the cleanest option; otherwise use
+`refresh: always` temporarily on the two stubs and remove it afterwards.
+
+**Why the naming rules matter here.** Every node keeping `L12plus` gives the
+same entity names and IDs everywhere, so the same automations, dashboards and
+scripts work on every node — nothing has to be re-keyed by hand for each device.
+Rename a node in Home Assistant and its entities stop matching, though the
+firmware update itself still works. With only one node, this benefit is small
+and you can name things as you like.
+
+**If a change goes wrong:** fix or revert that one published file, then install
+the nodes again. There are no per-node copies to hunt down.
 
 ## Logging
 
