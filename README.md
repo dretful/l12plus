@@ -53,7 +53,7 @@ Buying sources (AliExpress, as used for this build):
 
 **Picking the right option.** The radar and ESP listings are multi-option listings, and the wrong SKU will not work with this template.
 
-* **Radar:** pick the bare **`HLK-LD2412`** module (24 G, 9 m, GPIO/UART), not `LD2410`, `LD2410S`, `LD2412S`, a test kit, or a CH340 adapter bundle. The `-S` part is a different device; the built-in ESPHome `ld2412` component talks 115200 8N1 on GPIO11/GPIO7. The listing also mixes `1pc` and `20pcs` quantities. The seller's own photos show boards marked `LD2412S`, so **check the silkscreen on arrival** — the variant shipped is not always the option ordered.
+* **Radar:** pick the bare **`HLK-LD2412`** module (24 G, 9 m, GPIO/UART), not `LD2410` / `LD2410S`, a test kit, or a CH340 adapter bundle. The built-in ESPHome `ld2412` component talks 115200 8N1 on GPIO11/GPIO7. The listing also mixes `1pc` and `20pcs` quantities. Current LD2412 units **are** the improved "S" hardware: sellers mix `LD2412` and `LD2412S` silkscreens, the firmware is universal, and the `-S` marking is not a different device. **Check the silkscreen on arrival** — the variant shipped is not always the option ordered.
 * **ESP:** pick the **Classic** style, i.e. `CORE-ESP32-C3 A12` with the `CH343P` USB-serial bridge (serial port chip: yes, IDE debugging supported, 4 MB flash, ESP32-C3 at 160 MHz). The alternative styles on the same listing lack that bridge, so there is no USB serial port for the first flash. Avoid CH340 bundles. **This is not a "mini" board** — `lolin_c3_mini` in the YAML is only the ESPHome compile profile.
 * **SHT40:** bare purple 13 × 10 mm board with `VIN/GND/SCL/SDA` pads; nothing to choose wrong.
 * **DS18B20:** waterproof probe on a **1 m** wire; the same listing offers 1/2/3/5/10 m and 1/10 pcs.
@@ -93,24 +93,42 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 
 `esphome/l12plus.yaml` is the shared body — the same pins, radar component, BLE provisioning, sensor set, logging and controls for every node. Nothing in it is node-specific.
 
-- `name: l12plus` and `friendly_name: L12plus` are fixed; `name_add_mac_suffix: true` gives each device a unique hostname from its own MAC.
-- `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Adopt** for a discovered board. On adoption it creates a per-node YAML, turns off `name_add_mac_suffix`, writes the discovered node name into `substitutions.name`, and leaves the body shared. No manual edits.
+- `name: l12plus` and `friendly_name: L12plus` are the defaults; `name_add_mac_suffix: true` gives a manually flashed device a unique hostname from its own MAC.
+- `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Adopt** for a discovered board. With `import_full_config: false`, adoption writes a **small stub** containing a `packages:` line pointing at `github://dretful/l12plus/esphome/l12plus.yaml@main` plus the local Wi-Fi secrets. The body stays in the repo.
+- **All adopted nodes follow the template.** Every compile or validate pulls the package from `@main`; ESPHome caches the checkout with a 1-day `refresh`, so a template change reaches every node on its next compile. No re-adopting, no per-node YAML edits, no `use_address` line.
+- Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the adopted stub from local `secrets.yaml`; the OTA password is a substitution (`ota_password`) with a published default that can be overridden locally.
 - Extras (SHT40, DS18B20) are declared unconditionally. A node built without them just shows those entities as `unknown`; the basic presence/light node still works.
-- First flash is over USB; later updates are OTA. There is no `use_address` line to maintain.
+- First flash is over USB; later updates are OTA.
 
-To adopt: publish this repo, flash the template once by USB, then in Home Assistant / ESPHome Device Builder choose **Adopt** on the discovered device. Give it an area at adoption; the area is a Home Assistant concept and does not affect the YAML.
+The adoption stub, which ESPHome writes for you:
+
+```yaml
+substitutions:
+  name: <discovered-node-name>
+packages:
+  dretful.l12plus: github://dretful/l12plus/esphome/l12plus.yaml@main
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+```
+
+To adopt: publish this repo, flash the template once by USB, then in Home Assistant / ESPHome Device Builder choose **Adopt** on the discovered device. Give it an area at adoption; the area is a Home Assistant concept and does not affect the YAML. To pick up a template change on an adopted node, just compile / install it again.
 
 Local `secrets.yaml` (never published) needs:
 
 ```
 wifi_ssid: ...
 wifi_password: ...
-ota_password: ...
 ```
+
+Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to that node's `substitutions` to override the published default.
 
 ### Strengths of the generic design
 
-- One validated config, one rollback path: a fix is made once and OTA'd to every node.
+- One validated config, one rollback path: change the template once and every adopted node picks it up on its next compile.
 - No radar MAC to look up: the ESP finds its own radar at boot by scanning for `HLK-LD2412_*` adverts, checking the name suffix against the last two bytes of that advert's MAC (`3258` ↔ `…32:58`), and picking the closest by signal strength. It sets the BLE client's address dynamically.
 - No per-sensor serial lookup: one DS18B20 needs no address.
 - Predictable names: fixed `friendly_name`, MAC suffix for uniqueness, area assigned in HA.
@@ -133,4 +151,4 @@ The printed case attenuates the radar's light reading, so thresholds must be set
 
 MIT — see [LICENSE](LICENSE). Upstream notices in [NOTICE](NOTICE).
 
-Based on the Screek L12 DIY YAML (MIT). This project is **not affiliated with or endorsed by Screek or Hi-Link**; "Screek" and "L12" are used descriptively to indicate compatibility. Hi-Link protocol documents are linked, not bundled, and product photos from vendors are not reproduced.
+Based on the Screek L12 DIY YAML (MIT). This project is **not affiliated with or endorsed by Screek or Hi-Link**; "Screek" and "L12" are used descriptively to indicate compatibility. Hi-Link protocol documents are linked, not bundled. Cropped seller product photos are included to help pick the right option.

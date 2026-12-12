@@ -2,12 +2,13 @@
 # L12plus - shared template
 # For normal use: EDIT NOTHING. Publish this file and adopt each node from HA;
 # the Device Builder writes the unique node name into substitutions below.
-# For a manual USB flash: EDIT the two substitutions below, and provide the
-# three secrets in your local secrets.yaml.
+# For a manual USB flash: EDIT the two substitutions below; Wi-Fi credentials
+# go in local secrets.yaml or are set through the captive portal.
 # ---------------------------- DO NOT EDIT BELOW -----------------------------
 substitutions:
   name: l12plus                 # adoption writes the discovered node name
   friendly_name: L12plus        # builder card name; common to all nodes
+  ota_password: "CHANGE-ME-OTA" # default; override locally from secrets.yaml
 
 esphome:
   name: ${name}
@@ -29,7 +30,7 @@ esphome:
 
 dashboard_import:
   package_import_url: github://dretful/l12plus/esphome/l12plus.yaml@main
-  import_full_config: true
+  import_full_config: false
 
 logger:
   level: INFO
@@ -46,11 +47,9 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret ota_password
+    password: ${ota_password}
 
 wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
   power_save_mode: LIGHT
   ap:
     ssid: "L12plus Fallback"
