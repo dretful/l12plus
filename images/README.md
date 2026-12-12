@@ -28,4 +28,10 @@ Project photographs taken for this repo, shown in the "Build photos" section of
 
 The original iPhone `IMG_121*.HEIC` masters are kept locally as source files and
 are not published; the four `case-*.jpg` files are 1000 px JPEG conversions of
-them. No credentials, MACs or tokens appear in any image.
+them.
+
+`visit-page-light-level.png` is a screenshot of the ESPHome web server (Visit
+page) showing the **Light Level** word entity, the grouped entity layout, both
+log lines and the boot hardware check. It appears in the Logging section of
+[../README.md](../README.md). No credentials, MACs or tokens appear in any
+image.

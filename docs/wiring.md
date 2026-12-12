@@ -29,22 +29,27 @@ GPIO13 (status LED), GPIO12 (Red Info Light).
 
 ## Case and mechanical notes
 
-* Route the SHT40 wires through the **Ø5 mm hole in the divider**, sealed with
-  hot glue from the ESP side. That's why the hole isn't smaller — four wires
-  plus glue.
+* Route the SHT40 wires through the **Ø5 mm hole in the divider**. That's why
+  the hole isn't smaller — four wires plus glue. Put a **dab of hot glue over the
+  cable hole** once the wires are through, to stop heat bleeding out of the ESP
+  section into the room-sensor chamber.
 * The SHT40 sits in the vented, heat-isolated chamber behind the double wall
   (two 1.5 mm walls + 2.5 mm sealed air gap = 5.5 mm).
-* The DS18B20 enters the hot side through a separate hole in the case side;
-  the sensor sits on the end of a 1 m wire, away from case heat.
+* The **clips that hold the ESP** may need a slight adjustment with a soldering
+  iron to fit the board.
+* The DS18B20 hole is **drilled into the case side** if needed; secure the cable
+  with hot glue. The sensor sits on the end of a 1 m wire, away from case heat.
 * **Mounting:** stand the case on its short side with the vented base facing the
-  room. The radar antenna and the photodiode look through that face. The base
-  and lid have different vent patterns, so the hole layout tells you which way
-  is which.
+  room. The base is the face (8 holes; the lid has 10) because the LD2412 is
+  mounted upside down beneath the ESP32. The radar antenna and the photodiode
+  look through that face; the different hole patterns tell you which way is
+  which.
 
 ## Print settings
 
 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 perimeters, no
-supports.
+supports. The small diamond vents are on the sides of the base only; see
+[cad/README.md](../cad/README.md) for the drilling note.
 
 ## Power
 

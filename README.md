@@ -78,7 +78,7 @@ With a single DS18B20 you do **not** need its ROM address in advance — the one
 
 ### Case and mounting
 
-Stand the case on its **short side with the vented base facing the room**. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The base and lid have different vent patterns, so the hole layout tells you which way is which.
+Stand the case on its **short side with the vented base facing the room**. The base is that face (8 holes; the lid has 10), because the LD2412 is mounted upside down beneath the ESP32. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The different vent patterns tell you which way is which.
 
 Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 perimeters, no supports. The two print-oriented STLs are `cad/L12plus_base.stl` and `cad/L12plus_lid.stl`; see [cad/README.md](cad/README.md) for dimensions and vent patterns.
 
@@ -141,7 +141,11 @@ Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to 
 - `Presence: yes | Light: 13` — on a light read, rate-limited by the **Log Interval** control on the device page (1–60 s, default 60 s, restored across reboots).
 - `Room: 24.7C | RH: 38.9 | DS: 27.1C` — on the 60 s temperature poll.
 
-The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order.
+The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order, and shows the **Light Level** word from the calibration ladder alongside the raw `luminance` byte.
+
+<img src="images/visit-page-light-level.png" width="720" alt="Visit page showing Light Level: Gloom">
+
+Screenshot from the prototype: `luminance` 18 lx (raw byte) reads **Gloom**, with the two log lines and the boot hardware check visible in the Debug Log.
 
 ## Calibration
 
