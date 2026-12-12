@@ -78,7 +78,7 @@ With a single DS18B20 you do **not** need its ROM address in advance — the one
 
 ### Case and mounting
 
-Stand the case on its **short side with the vented base facing the room**. The base is that face (8 holes; the lid has 10), because the LD2412 is mounted upside down beneath the ESP32. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The different vent patterns tell you which way is which.
+Stand the case on its **short side with the vented base facing the room**. The base is that face (10 holes; the lid has 6), because the LD2412 is mounted upside down beneath the ESP32. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The different vent patterns tell you which way is which.
 
 Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 perimeters, no supports. The two print-oriented STLs are `cad/L12plus_base.stl` and `cad/L12plus_lid.stl`; see [cad/README.md](cad/README.md) for dimensions and vent patterns.
 

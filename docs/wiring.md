@@ -40,7 +40,7 @@ GPIO13 (status LED), GPIO12 (Red Info Light).
 * The DS18B20 hole is **drilled into the case side** if needed; secure the cable
   with hot glue. The sensor sits on the end of a 1 m wire, away from case heat.
 * **Mounting:** stand the case on its short side with the vented base facing the
-  room. The base is the face (8 holes; the lid has 10) because the LD2412 is
+  room. The base is the face (10 holes; the lid has 6) because the LD2412 is
   mounted upside down beneath the ESP32. The radar antenna and the photodiode
   look through that face; the different hole patterns tell you which way is
   which.
