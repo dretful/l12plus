@@ -141,7 +141,7 @@ Every new board needs one USB flash; after that its updates go over Wi-Fi.
 5. **EDIT** that file, delete everything in it and paste the
    [template](esphome/l12plus.yaml), then click **Save YAML**.
 6. **INSTALL** → **Plug into your Home Assistant server** → pick the serial
-   port (`/dev/ttyACM2` on our box). The board boots as `l12plus-<MAC>`.
+   port (for example `/dev/ttyACM2`). The board boots as `l12plus-<MAC>`.
 7. Continue with **Steps for every board** below.
 
 #### Adding another node (you have the `L12plus` card)
@@ -165,7 +165,7 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
 
 2. **Take control of the new board.** Back in ESPHome Device Builder, the
    **Discovered** banner at the top shows the new `l12plus-<its MAC>`
-   (alongside `l12plus-f47f44`, the working prototype). Click **Take control**
+   (for example alongside `l12plus-f47f44`, another node). Click **Take control**
    next to the new one. **You MUST leave "Friendly name (optional)" BLANK.**
    Typing one would override the template's `L12plus` name and give this node
    different device/entity names in Home Assistant, breaking the one-template
@@ -181,9 +181,9 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
    reads the template from GitHub, then sends the firmware over Wi-Fi. When it
    finishes, click **LOGS** on the card. About 70 seconds after the board
    restarts you'll see "Hardware check:" and four lines — Radar BLE, Radar
-   data, SHT40, DS18B20. On this bare board they say "not found" /
-   "not reporting"; that is expected and proves the shared config works with
-   no sensors attached.
+   data, SHT40, DS18B20. For example, on a board with no radar or sensors attached, all four say
+   "not found" / "not reporting". That is expected: the shared config still
+   boots, and the missing parts just show as unknown in Home Assistant.
 
 4. **Name it in Home Assistant** (optional). The new device appears under
    Settings → Devices & services → ESPHome. Open its device page and set an
