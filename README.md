@@ -78,7 +78,7 @@ With a single DS18B20 you do **not** need its ROM address in advance — the one
 
 ### Case and mounting
 
-Stand the case on its **short side with the vented base facing the room**. The base is that face (10 holes; the lid has 6), because the LD2412 is mounted upside down beneath the ESP32. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The different vent patterns tell you which way is which.
+Stand the case on its **short side with the vented base facing the room**. The base is that face (6 holes; the lid has 10), because the LD2412 is mounted upside down beneath the ESP32. That face is where both the radar antenna and the photodiode look; getting it wrong makes light and presence readings useless. The different vent patterns tell you which way is which.
 
 Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 perimeters, no supports. The two print-oriented STLs are `cad/L12plus_base.stl` and `cad/L12plus_lid.stl`; see [cad/README.md](cad/README.md) for dimensions and vent patterns.
 
@@ -86,8 +86,8 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 
 | | |
 |---|---|
-| <img src="images/case-face-6-holes.jpg" width="360" alt="Lid with six vent holes"><br>Outside of the **lid**, with six round vent holes, not a simple grid; the ruler shows the long edge at ~77.5 mm. | <img src="images/case-base-usb.jpg" width="360" alt="Base with USB lead"><br>Outside of the **base** — the face — with its two-column vent grid and the USB lead. |
-| <img src="images/case-internals.jpg" width="360" alt="Open case internals"><br>Inside: the double-wall divider, SHT40 in its heat-isolated chamber, ESP32-C3 and LD2412. | <img src="images/case-lid-vents.jpg" width="360" alt="Base vent grid"><br>The **base** again, showing its vent grid — a different pattern from the lid. |
+| <img src="images/case-face-6-holes.jpg" width="360" alt="Base with six vent holes"><br>Outside of the **base** — the face — with six round vent holes, not a simple grid; the ruler shows the long edge at ~77.5 mm. | <img src="images/case-base-usb.jpg" width="360" alt="Lid with USB lead"><br>Outside of the **lid**, with its two-column vent grid and the USB lead. |
+| <img src="images/case-internals.jpg" width="360" alt="Open case internals"><br>Inside: the double-wall divider, SHT40 in its heat-isolated chamber, ESP32-C3 and LD2412. | <img src="images/case-lid-vents.jpg" width="360" alt="Lid vent grid"><br>The **lid** again, showing its vent grid — a different pattern from the base. |
 
 ## One template for all nodes
 
