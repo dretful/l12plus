@@ -125,11 +125,13 @@ repo is public, so no publishing step is needed here. If you fork it, update
 
 Every new board needs one USB flash; after that its updates go over Wi-Fi.
 
-How long: on a fresh ESPHome Device Builder the first compile has to download
-the ESP-IDF framework, toolchain and all components, so allow 10–20 minutes
-before the USB flash (about 20 seconds) starts. After that cache exists, each
-new node compiles in a few minutes and installs over the network in about a
-minute, with no cable.
+How long: on a fresh ESPHome Device Builder, the very first compile also has to
+download the ESP-IDF framework, toolchain and all components — allow 10–20
+extra minutes. On a Builder that already has that cache, the **first build of
+each new node's config** still has to compile the whole firmware (about 1,265
+build steps, roughly 14 minutes) before the flash, which itself takes only
+15–20 seconds over the network or USB. Once a node has been built once, a later
+install of that same node takes only a few minutes.
 
 #### First node only (no `L12plus` card yet)
 
