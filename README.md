@@ -204,7 +204,7 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
 
 #### Steps for every board
 
-a. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
+1. **a. Give the board your Wi-Fi.** The template does not contain your Wi-Fi
    name and password, so after about a minute the board starts its own small
    Wi-Fi network called `L12plus Fallback`. On a phone or laptop, connect to
    that network; a setup page opens automatically (if not, open
@@ -215,7 +215,7 @@ a. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
    the serial **LOGS** show `wifi: Connected` followed by `wifi cleared Warning
    flag`.
 
-b. **Take control of the new board.** Back in ESPHome Device Builder, the
+2. **b. Take control of the new board.** Back in ESPHome Device Builder, the
    **Discovered** banner lists every board on your network that has not been
    taken control of (for example `L12plus f47f44` and `L12plus f60638`). Click
    **Take control** on the new one.
@@ -239,7 +239,7 @@ b. **Take control of the new board.** Back in ESPHome Device Builder, the
    key, and your Wi-Fi details from `secrets.yaml`. The full template is not
    copied into the card.
 
-c. **Install from the L12plus card.** You have changed nothing in the short
+3. **c. Install from the L12plus card.** You have changed nothing in the short
    file, so do **NOT** click **Save**. Click **Install** — either the install
    icon on the card or the **Install** button in the editor — and choose
    **On the network** ("Compile and upload over the network"). Use
@@ -252,7 +252,7 @@ c. **Install from the L12plus card.** You have changed nothing in the short
    "not found" / "not reporting". That is expected: the shared config still
    boots, and the missing parts just show as unknown in Home Assistant.
 
-d. **DO NOT change the name in Home Assistant, but set the area if you like**
+4. **d. DO NOT change the name in Home Assistant, but set the area if you like**
    (optional). In **Settings → Devices & services**, the new node appears under
    **Discovered** as `L12plus (l12plus-f60638)`. Click **Add**, then the **Name
    and assign** dialog opens.
