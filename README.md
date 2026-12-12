@@ -86,8 +86,8 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 
 | | |
 |---|---|
-| <img src="images/case-face-6-holes.jpg" width="360" alt="Base with six vent holes"><br>Outside of the **base** — the face — with six round vent holes, not a simple grid; the ruler shows the long edge at ~77.5 mm. | <img src="images/case-base-usb.jpg" width="360" alt="Lid with USB lead"><br>Outside of the **lid**, with its two-column vent grid and the USB lead. |
-| <img src="images/case-internals.jpg" width="360" alt="Open case internals"><br>Inside: the double-wall divider, SHT40 in its heat-isolated chamber, ESP32-C3 and LD2412. | <img src="images/case-lid-vents.jpg" width="360" alt="Lid vent grid"><br>The **lid** again, showing its vent grid — a different pattern from the base. |
+| <img src="images/case-face-6-holes.jpg" width="360" alt="Lid with six vent holes"><br>Outside of the **lid**, with six round vent holes, not a simple grid; the ruler shows the long edge at ~77.5 mm. | <img src="images/case-base-usb.jpg" width="360" alt="Base with USB lead"><br>Outside of the **base** — the face — with its two-column vent grid and the USB lead. |
+| <img src="images/case-internals.jpg" width="360" alt="Open case internals"><br>Inside: the double-wall divider, SHT40 in its heat-isolated chamber, ESP32-C3 and LD2412. | <img src="images/case-lid-vents.jpg" width="360" alt="Base vent grid"><br>The **base** again, showing its vent grid — a different pattern from the lid. |
 
 ## One template for all nodes
 

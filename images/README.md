@@ -21,10 +21,10 @@ Project photographs taken for this repo, shown in the "Build photos" section of
 
 | file | shows |
 |---|---|
-| `case-face-6-holes.jpg` | outside of the base (the face): six round vent holes, not a grid, ruler alongside |
-| `case-base-usb.jpg` | outside of the lid: two-column vent grid and USB lead |
+| `case-face-6-holes.jpg` | outside of the lid: six round vent holes, not a grid, ruler alongside |
+| `case-base-usb.jpg` | outside of the base (the face): two-column vent grid and USB lead |
 | `case-internals.jpg` | inside: double-wall divider, SHT40 chamber, ESP32-C3, LD2412 |
-| `case-lid-vents.jpg` | the lid again, showing its vent grid |
+| `case-lid-vents.jpg` | the base again, showing its vent grid |
 
 The original iPhone `IMG_121*.HEIC` masters are kept locally as source files and
 are not published; the four `case-*.jpg` files are 1000 px JPEG conversions of
