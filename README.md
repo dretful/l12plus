@@ -186,11 +186,28 @@ Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to 
 
 ### Strengths of the generic design
 
-- One validated config, one rollback path: change the template once and every node managed this way picks it up on its next compile.
-- No radar MAC to look up: the ESP finds its own radar at boot by scanning for `HLK-LD2412_*` adverts, checking the name suffix against the last two bytes of that advert's MAC (`3258` ↔ `…32:58`), and picking the closest by signal strength. It sets the BLE client's address dynamically.
-- No per-sensor serial lookup: one DS18B20 needs no address.
-- Predictable names: fixed `friendly_name`, MAC suffix for uniqueness, area assigned in HA.
-- Boot hardware check logs what was found and what wasn't, so a bare-ESP build proves the generic claim without any config edits.
+**The point:** you can build several of these nodes and never edit a YAML file
+for any individual one. The [template](esphome/l12plus.yaml) is published once;
+each node's card in ESPHome Device Builder is a few lines that point at it.
+
+- **One file to look after.** Change the template on GitHub once. The next time
+  you install any node, ESPHome reads the new template (it checks GitHub about
+  once a day). No per-node edits, no copying YAML between devices.
+- **No addresses to hunt down.** The ESP finds its own radar at boot from the
+  nearby `HLK-LD2412_*` Bluetooth name and picks the closest; a single DS18B20
+  needs no serial number typed into the config. Solder the wires and switch it
+  on.
+- **Naming stays predictable.** Leave **Friendly name (optional)** blank when
+  taking control: every node keeps the `L12plus` name and its hostname gets a
+  short suffix from its own MAC. You choose the room (Area) in Home Assistant.
+- **Missing parts don't stop it.** SHT40 and DS18B20 are declared for every
+  node, so a board built without them still boots — those entities just show as
+  unknown. The boot hardware check makes that obvious.
+- **You can see what's there.** About 70 seconds after boot the log prints a
+  hardware check saying whether the radar, SHT40 and DS18B20 were found, so a
+  bad solder joint shows up straight away.
+- **One place to undo a mistake.** If a change to the template goes wrong, you
+  fix that one published file rather than hunting through copies on each device.
 
 ## Logging
 
