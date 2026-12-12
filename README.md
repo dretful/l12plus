@@ -125,12 +125,18 @@ repo is public, so no publishing step is needed here. If you fork it, update
 
 Every new board needs one USB flash; after that its updates go over Wi-Fi.
 
+How long: on a fresh ESPHome Device Builder the first compile has to download
+the ESP-IDF framework, toolchain and all components, so allow 10–20 minutes
+before the USB flash (about 20 seconds) starts. After that cache exists, each
+new node compiles in a few minutes and installs over the network in about a
+minute, with no cable.
+
 #### First node only (no `L12plus` card yet)
 
 1. **Create device** → **Create new project**.
 2. In `Search boards…` type `WEMOS LOLIN C3 Mini` (board id `lolin_c3_mini`)
    and click **Select** on that card. Do **NOT** pick any other board.
-3. On **Set up your ESPHome board**, type `l12plus` into **Device name**. Do
+3. On **Set up your ESPHome board**, type `L12plus` into **Device name**. Do
    **NOT** leave it empty or use "e.g. WEMOS LOLIN C3 Mini" — that is only a
    placeholder. Do **NOT** put the room in the name; set the room later as an
    Area in Home Assistant. Leave the **Hostname: ...** line as derived; do
