@@ -2,6 +2,8 @@
 
 A small, locally-built room sensor node: a `CORE-ESP32-C3 A12` board with a Hi-Link `HLK-LD2412` 24 GHz mmWave presence radar, plus an SHT40 temperature/humidity board and an optional DS18B20. It runs ESPHome and talks to Home Assistant over the native API — no cloud, no broker, no account.
 
+The firmware config is [esphome/l12plus.yaml](esphome/l12plus.yaml).
+
 Author: Tony Goodwin — <https://github.com/dretful>
 
 ## What it is for
@@ -91,16 +93,16 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 
 ## One template for all nodes
 
-`esphome/l12plus.yaml` is the shared body — the same pins, radar component, BLE provisioning, sensor set, logging and controls for every node. Nothing in it is node-specific.
+[`esphome/l12plus.yaml`](esphome/l12plus.yaml) is the shared body — the same pins, radar component, BLE provisioning, sensor set, logging and controls for every node. Nothing in it is node-specific.
 
 - `name: l12plus` and `friendly_name: L12plus` are the defaults; `name_add_mac_suffix: true` gives a manually flashed device a unique hostname from its own MAC.
-- `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Adopt** for a discovered board. With `import_full_config: false`, adoption writes a **small stub** containing a `packages:` line pointing at `github://dretful/l12plus/esphome/l12plus.yaml@main` plus the local Wi-Fi secrets. The body stays in the repo.
-- **All adopted nodes follow the template.** Every compile or validate pulls the package from `@main`; ESPHome caches the checkout with a 1-day `refresh`, so a template change reaches every node on its next compile. No re-adopting, no per-node YAML edits, no `use_address` line.
-- Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the adopted stub from local `secrets.yaml`; the OTA password is a substitution (`ota_password`) with a published default that can be overridden locally.
+- `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Take control** for a discovered board. With `import_full_config: false`, taking control writes a **small stub** containing a `packages:` line pointing at `github://dretful/l12plus/esphome/l12plus.yaml@main` plus the local Wi-Fi secrets. The body stays in the repo.
+- **All nodes managed this way follow the template.** Every compile or validate pulls the package from `@main`; ESPHome caches the checkout with a 1-day `refresh`, so a template change reaches every node on its next compile. No per-node YAML edits, no `use_address` line.
+- Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the stub from local `secrets.yaml`; the OTA password is a substitution (`ota_password`) with a published default that can be overridden locally.
 - Extras (SHT40, DS18B20) are declared unconditionally. A node built without them just shows those entities as `unknown`; the basic presence/light node still works.
 - First flash is over USB; later updates are OTA.
 
-The adoption stub, which ESPHome writes for you:
+The stub that **Take control** writes for you:
 
 ```yaml
 substitutions:
@@ -115,7 +117,7 @@ wifi:
   password: !secret wifi_password
 ```
 
-To adopt: publish this repo, flash the template once by USB, then in Home Assistant / ESPHome Device Builder choose **Adopt** on the discovered device. Give it an area at adoption; the area is a Home Assistant concept and does not affect the YAML. To pick up a template change on an adopted node, just compile / install it again.
+To set up a node: publish this repo, flash the template once by USB, then in Home Assistant / ESPHome Device Builder choose **Take control** on the discovered device. Give it an area in Home Assistant; the area is a Home Assistant concept and does not affect the YAML. To pick up a template change, just compile / install that node again.
 
 Local `secrets.yaml` (never published) needs:
 
@@ -128,7 +130,7 @@ Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to 
 
 ### Strengths of the generic design
 
-- One validated config, one rollback path: change the template once and every adopted node picks it up on its next compile.
+- One validated config, one rollback path: change the template once and every node managed this way picks it up on its next compile.
 - No radar MAC to look up: the ESP finds its own radar at boot by scanning for `HLK-LD2412_*` adverts, checking the name suffix against the last two bytes of that advert's MAC (`3258` ↔ `…32:58`), and picking the closest by signal strength. It sets the BLE client's address dynamically.
 - No per-sensor serial lookup: one DS18B20 needs no address.
 - Predictable names: fixed `friendly_name`, MAC suffix for uniqueness, area assigned in HA.
