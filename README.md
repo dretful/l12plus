@@ -38,7 +38,14 @@ Those automations are **not part of this repo**. The covers and the A/C are sepa
 | DS18B20 | optional, on a 1 m wire |
 | 4.7 kΩ resistor | one per ESP, from GPIO3 to 3V3 |
 
-Buying sources: *AliExpress links to be added.* Choose the `CORE-ESP32-C3` option with a `CH343P` USB bridge, and a bare `LD2412` module (not an `LD2410S`, test kit or CH340 bundle). Upstream hardware documentation: <https://docs.screek.io/l12>, <https://screek.io/l12>, <https://github.com/screekworkshop/screek-human-sensor>.
+Buying sources (AliExpress, as used for this build):
+
+- Store: <https://www.aliexpress.com/store/1103670545>
+- <https://www.aliexpress.com/item/1005012347796502.html>
+- <https://www.aliexpress.com/item/1005004721250216.html>
+- <https://www.aliexpress.com/item/1005008024174225.html>
+
+Choose the `CORE-ESP32-C3` option with a `CH343P` USB bridge, and a bare `LD2412` module (not an `LD2410S`, test kit or CH340 bundle). Upstream hardware documentation: <https://docs.screek.io/l12>, <https://screek.io/l12>, <https://github.com/screekworkshop/screek-human-sensor>.
 
 ### Wiring
 
