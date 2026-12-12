@@ -47,10 +47,10 @@ Buying sources (AliExpress, as used for this build):
 | SHT40 board | <https://www.aliexpress.com/item/1005004721250216.html> |
 | DS18B20 waterproof probe, 1 m | <https://www.aliexpress.com/item/1005008024174225.html> |
 
-![HLK-LD2412 radar module](images/ld2412.jpg)
-![CORE-ESP32-C3 A12 board](images/esp32-c3-a12.jpg)
-![SHT40 board](images/sht40.jpg)
-![DS18B20 waterproof probes](images/ds18b20.jpg)
+<img src="images/ld2412.jpg" width="160" alt="HLK-LD2412 radar module">
+<img src="images/esp32-c3-a12.jpg" width="160" alt="CORE-ESP32-C3 A12 board">
+<img src="images/sht40.jpg" width="160" alt="SHT40 board">
+<img src="images/ds18b20.jpg" width="160" alt="DS18B20 waterproof probes">
 
 **Picking the right option.** The radar and ESP listings are multi-option listings, and the wrong SKU will not work with this template.
 
