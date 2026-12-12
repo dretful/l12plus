@@ -127,27 +127,53 @@ repo is public, so no publishing step is needed here. If you fork it, update
    running ESPHome Device Builder (it appears as a serial port, e.g.
    `/dev/ttyACM2`). Then flash the template over USB, one of two ways:
 
-   - **You already have a config card** (our box: `L12plus`): **INSTALL** on
-     that card → **Plug into the machine running ESPHome** → pick the port.
-   - **No config card yet**: **Create device** → **Create new project** →
-     search `lolin_c3_mini` → **Select** → device name → **Finish setup** →
-     **EDIT** the generated YAML and replace it with the template → **INSTALL**.
+   - **You already have the `L12plus` card** (ESPHome Device Builder):
+     **INSTALL** on that card → **Plug into your Home Assistant server** →
+     pick the port.
+   - **No `L12plus` card yet** (a fresh install): **Create device** →
+     **Create new project** → search `lolin_c3_mini` → **Select** → device
+     name → **Finish setup** → **EDIT** the generated YAML and replace it with
+     the template → **INSTALL**.
 
    The board boots as `l12plus-<MAC>`.
-2. **Wi-Fi.** The config is AP-only with `captive_portal:`, so a fresh board
-   starts the `L12plus Fallback` access point. Join it and enter your Wi-Fi
-   credentials. It then appears on the LAN.
-3. **Take control.** Device Builder → **Discovered** → **Take control** on that
-   board. ESPHome writes `<broadcast-name>.yaml`: the stub shown above, with the
-   `packages:` line and Wi-Fi secrets.
-4. **Install from the stub.** **INSTALL** on the new card (OTA now works). The
-   first compile fetches the package from `@main`. Watch the 70-second boot
-   hardware check to confirm what was found.
-5. In Home Assistant, optionally give the device an area; that's a Home
-   Assistant concept and does not affect the YAML.
 
-To pick up a template change later, just compile / install that node again — the
-package checkout refreshes at most once a day.
+2. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
+   name and password, so after about a minute the board starts its own small
+   Wi-Fi network called `L12plus Fallback`. On a phone or laptop, connect to
+   that network; a setup page opens automatically (if not, open
+   `http://192.168.4.1/` in a browser). Enter your usual Wi-Fi network name
+   and password there and save. The board restarts and joins your normal Wi-Fi.
+
+3. **Take control of the new board.** Back in ESPHome Device Builder, the
+   **Discovered** banner at the top shows the new `l12plus-<its MAC>`
+   (alongside `l12plus-f47f44`, the working prototype). Click **Take control**
+   next to the new one. **You MUST leave "Friendly name (optional)" BLANK.**
+   Typing one would override the template's `L12plus` name and give this node
+   different device/entity names in Home Assistant, breaking the one-template
+   design. ESPHome Device Builder creates a new L12plus card for it. Click
+   **EDIT** on that card: you'll see a short file holding the device name, a
+   line pointing at the template on GitHub, and your Wi-Fi details from
+   `secrets.yaml`. The full template is not copied into the card.
+
+4. **Install from the L12plus card.** Click **INSTALL** on the L12plus card
+   and choose **On the network** ("Compile and upload over the network"). Use
+   the network option here: a USB install overwrites Wi-Fi details entered
+   through the captive portal, and no cable is needed now. The first build
+   reads the template from GitHub, then sends the firmware over Wi-Fi. When it
+   finishes, click **LOGS** on the card. About 70 seconds after the board
+   restarts you'll see "Hardware check:" and four lines — Radar BLE, Radar
+   data, SHT40, DS18B20. On this bare board they say "not found" /
+   "not reporting"; that is expected and proves the shared config works with
+   no sensors attached.
+
+5. **Name it in Home Assistant** (optional). The new device appears under
+   Settings → Devices & services → ESPHome. Open its device page and set an
+   Area (for example "Upstairs sitting room"). That's a Home Assistant label;
+   it does not change the YAML.
+
+If you later change the template on GitHub, click **INSTALL** on each node's
+card again and choose **On the network**. ESPHome checks GitHub about once a
+day, so every node picks up the change on its next install.
 
 Local `secrets.yaml` (never published) needs:
 
