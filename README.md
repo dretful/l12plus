@@ -130,10 +130,14 @@ repo is public, so no publishing step is needed here. If you fork it, update
    - **You already have the `L12plus` card** (ESPHome Device Builder):
      **INSTALL** on that card → **Plug into your Home Assistant server** →
      pick the port.
-   - **No `L12plus` card yet** (a fresh install): **Create device** →
+   - **No `L12plus` card yet** (first node only): **Create device** →
      **Create new project** → search `WEMOS LOLIN C3 Mini` (board id
      `lolin_c3_mini`) → **Select** → device name → **Finish setup** → **EDIT**
      the generated YAML and replace it with the template → **INSTALL**.
+
+   Only do **Create device** once, for the very first node. For every later
+   board, use the `L12plus` card as the USB flash source; do **NOT** run the
+   wizard again, or each node will end up with two cards.
 
    The board boots as `l12plus-<MAC>`.
 
