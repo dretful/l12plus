@@ -123,32 +123,47 @@ The `github://dretful/l12plus/esphome/l12plus.yaml@main` URL must resolve — th
 repo is public, so no publishing step is needed here. If you fork it, update
 `package_import_url` in the template to your own URL.
 
-1. **First USB flash.** Plug the new board into a USB port on the machine
-   running ESPHome Device Builder (it appears as a serial port, e.g.
-   `/dev/ttyACM2`). Then flash the template over USB, one of two ways:
+Every new board needs one USB flash; after that its updates go over Wi-Fi.
 
-   - **You already have the `L12plus` card** (ESPHome Device Builder):
-     **INSTALL** on that card → **Plug into your Home Assistant server** →
-     pick the port.
-   - **No `L12plus` card yet** (first node only): **Create device** →
-     **Create new project** → search `WEMOS LOLIN C3 Mini` (board id
-     `lolin_c3_mini`) → **Select** → device name → **Finish setup** → **EDIT**
-     the generated YAML and replace it with the template → **INSTALL**.
+#### First node only (no `L12plus` card yet)
 
-   Only do **Create device** once, for the very first node. For every later
-   board, use the `L12plus` card as the USB flash source; do **NOT** run the
-   wizard again, or each node will end up with two cards.
+1. **Create device** → **Create new project**.
+2. In `Search boards…` type `WEMOS LOLIN C3 Mini` (board id `lolin_c3_mini`)
+   and click **Select** on that card. Do **NOT** pick any other board.
+3. On **Set up your ESPHome board**, type `l12plus` into **Device name**. Do
+   **NOT** leave it empty or use "e.g. WEMOS LOLIN C3 Mini" — that is only a
+   placeholder. Do **NOT** put the room in the name; set the room later as an
+   Area in Home Assistant. Leave the **Hostname: ...** line as derived; do
+   **NOT** open it and type a custom hostname — that name becomes the YAML file
+   on disk.
+4. Click **Finish setup**. This only creates a config file; it does not flash
+   the board.
+5. **EDIT** that file, delete everything in it and paste the
+   [template](esphome/l12plus.yaml), then click **Save YAML**.
+6. **INSTALL** → **Plug into your Home Assistant server** → pick the serial
+   port (`/dev/ttyACM2` on our box). The board boots as `l12plus-<MAC>`.
+7. Continue with **Steps for every board** below.
 
-   The board boots as `l12plus-<MAC>`.
+#### Adding another node (you have the `L12plus` card)
 
-2. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
+Do **NOT** run **Create device** again, or that node ends up with two cards.
+
+1. Plug the new board into a USB port on the machine running ESPHome Device
+   Builder (it appears as a serial port).
+2. On the `L12plus` card: **INSTALL** → **Plug into your Home Assistant
+   server** → pick that board's port. The board boots as `l12plus-<MAC>`.
+3. Continue with **Steps for every board** below.
+
+#### Steps for every board
+
+1. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
    name and password, so after about a minute the board starts its own small
    Wi-Fi network called `L12plus Fallback`. On a phone or laptop, connect to
    that network; a setup page opens automatically (if not, open
    `http://192.168.4.1/` in a browser). Enter your usual Wi-Fi network name
    and password there and save. The board restarts and joins your normal Wi-Fi.
 
-3. **Take control of the new board.** Back in ESPHome Device Builder, the
+2. **Take control of the new board.** Back in ESPHome Device Builder, the
    **Discovered** banner at the top shows the new `l12plus-<its MAC>`
    (alongside `l12plus-f47f44`, the working prototype). Click **Take control**
    next to the new one. **You MUST leave "Friendly name (optional)" BLANK.**
@@ -159,7 +174,7 @@ repo is public, so no publishing step is needed here. If you fork it, update
    line pointing at the template on GitHub, and your Wi-Fi details from
    `secrets.yaml`. The full template is not copied into the card.
 
-4. **Install from the L12plus card.** Click **INSTALL** on the L12plus card
+3. **Install from the L12plus card.** Click **INSTALL** on the L12plus card
    and choose **On the network** ("Compile and upload over the network"). Use
    the network option here: a USB install overwrites Wi-Fi details entered
    through the captive portal, and no cable is needed now. The first build
@@ -170,7 +185,7 @@ repo is public, so no publishing step is needed here. If you fork it, update
    "not reporting"; that is expected and proves the shared config works with
    no sensors attached.
 
-5. **Name it in Home Assistant** (optional). The new device appears under
+4. **Name it in Home Assistant** (optional). The new device appears under
    Settings → Devices & services → ESPHome. Open its device page and set an
    Area (for example "Upstairs sitting room"). That's a Home Assistant label;
    it does not change the YAML.
