@@ -32,7 +32,7 @@ Those automations are **not part of this repo**. The covers and the A/C are sepa
 
 | part | notes |
 |---|---|
-| `CORE-ESP32-C3 A12` | ESPHome board `lolin_c3_mini` |
+| `CORE-ESP32-C3 A12` (Classic style) | ESPHome compiles with the `lolin_c3_mini` **board profile**; that is a firmware target for the ESP32-C3, **not** the board you buy and not a Lolin C3 Mini |
 | `HLK-LD2412` | 24 GHz, UART 115200 8N1 |
 | SHT40 bare board | 13 × 10 mm, I²C `0x44`, pads VIN/GND/SCL/SDA |
 | DS18B20 | optional, on a 1 m wire |
@@ -40,12 +40,28 @@ Those automations are **not part of this repo**. The covers and the A/C are sepa
 
 Buying sources (AliExpress, as used for this build):
 
-- Store: <https://www.aliexpress.com/store/1103670545>
-- <https://www.aliexpress.com/item/1005012347796502.html>
-- <https://www.aliexpress.com/item/1005004721250216.html>
-- <https://www.aliexpress.com/item/1005008024174225.html>
+| part | link |
+|---|---|
+| `HLK-LD2412` radar module | <https://www.aliexpress.com/item/1005007035454502.html> |
+| `CORE-ESP32-C3 A12` board | <https://www.aliexpress.com/item/1005012943779543.html> |
+| SHT40 board | <https://www.aliexpress.com/item/1005004721250216.html> |
+| DS18B20 waterproof probe, 1 m | <https://www.aliexpress.com/item/1005008024174225.html> |
 
-Choose the `CORE-ESP32-C3` option with a `CH343P` USB bridge, and a bare `LD2412` module (not an `LD2410S`, test kit or CH340 bundle). Upstream hardware documentation: <https://docs.screek.io/l12>, <https://screek.io/l12>, <https://github.com/screekworkshop/screek-human-sensor>.
+![HLK-LD2412 radar module](images/ld2412.jpg)
+![CORE-ESP32-C3 A12 board](images/esp32-c3-a12.jpg)
+![SHT40 board](images/sht40.jpg)
+![DS18B20 waterproof probes](images/ds18b20.jpg)
+
+**Picking the right option.** The radar and ESP listings are multi-option listings, and the wrong SKU will not work with this template.
+
+* **Radar:** pick the bare **`HLK-LD2412`** module (24 G, 9 m, GPIO/UART), not `LD2410`, `LD2410S`, `LD2412S`, a test kit, or a CH340 adapter bundle. The `-S` part is a different device; the built-in ESPHome `ld2412` component talks 115200 8N1 on GPIO11/GPIO7. The listing also mixes `1pc` and `20pcs` quantities. The seller's own photos show boards marked `LD2412S`, so **check the silkscreen on arrival** — the variant shipped is not always the option ordered.
+* **ESP:** pick the **Classic** style, i.e. `CORE-ESP32-C3 A12` with the `CH343P` USB-serial bridge (serial port chip: yes, IDE debugging supported, 4 MB flash, ESP32-C3 at 160 MHz). The alternative styles on the same listing lack that bridge, so there is no USB serial port for the first flash. Avoid CH340 bundles. **This is not a "mini" board** — `lolin_c3_mini` in the YAML is only the ESPHome compile profile.
+* **SHT40:** bare purple 13 × 10 mm board with `VIN/GND/SCL/SDA` pads; nothing to choose wrong.
+* **DS18B20:** waterproof probe on a **1 m** wire; the same listing offers 1/2/3/5/10 m and 1/10 pcs.
+
+Even with the right option selected, check what actually arrives.
+
+Upstream hardware documentation: <https://docs.screek.io/l12>, <https://screek.io/l12>, <https://github.com/screekworkshop/screek-human-sensor>.
 
 ### Wiring
 
