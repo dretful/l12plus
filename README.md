@@ -162,14 +162,18 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
 
 #### Steps for every board
 
-1. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
+a. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
    name and password, so after about a minute the board starts its own small
    Wi-Fi network called `L12plus Fallback`. On a phone or laptop, connect to
    that network; a setup page opens automatically (if not, open
    `http://192.168.4.1/` in a browser). Enter your usual Wi-Fi network name
    and password there and save. The board restarts and joins your normal Wi-Fi.
+   **How to tell it worked:** `L12plus Fallback` disappears from your Wi-Fi list,
+   the new `l12plus-<its MAC>` shows in the **Discovered** banner (step b), and
+   the serial **LOGS** show `wifi: Connected` followed by `wifi cleared Warning
+   flag`.
 
-2. **Take control of the new board.** Back in ESPHome Device Builder, the
+b. **Take control of the new board.** Back in ESPHome Device Builder, the
    **Discovered** banner at the top shows the new `l12plus-<its MAC>`
    (for example alongside `l12plus-f47f44`, another node). Click **Take control**
    next to the new one. **You MUST leave "Friendly name (optional)" BLANK.**
@@ -180,7 +184,7 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
    line pointing at the template on GitHub, and your Wi-Fi details from
    `secrets.yaml`. The full template is not copied into the card.
 
-3. **Install from the L12plus card.** Click **INSTALL** on the L12plus card
+c. **Install from the L12plus card.** Click **INSTALL** on the L12plus card
    and choose **On the network** ("Compile and upload over the network"). Use
    the network option here: a USB install overwrites Wi-Fi details entered
    through the captive portal, and no cable is needed now. The first build
@@ -191,7 +195,7 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
    "not found" / "not reporting". That is expected: the shared config still
    boots, and the missing parts just show as unknown in Home Assistant.
 
-4. **Name it in Home Assistant** (optional). The new device appears under
+d. **Name it in Home Assistant** (optional). The new device appears under
    Settings → Devices & services → ESPHome. Open its device page and set an
    Area (for example "Upstairs sitting room"). That's a Home Assistant label;
    it does not change the YAML.
