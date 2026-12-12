@@ -83,6 +83,13 @@ text_sensor:
       web_server:
         sorting_group_id: grp_diagnostics
         sorting_weight: 5
+  - platform: template
+    name: "Light Level"
+    id: light_level
+    icon: mdi:weather-sunny
+    web_server:
+      sorting_group_id: grp_key
+      sorting_weight: 2
 
 binary_sensor:
   - platform: status
@@ -101,12 +108,12 @@ binary_sensor:
       name: Moving Target
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 5
+        sorting_weight: 6
     has_still_target:
       name: Still Target
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 6
+        sorting_weight: 7
 
 sensor:
   - platform: internal_temperature
@@ -173,6 +180,24 @@ sensor:
         sorting_weight: 1
       on_value:
         then:
+          - lambda: |-
+              static std::string last;
+              float v = x;
+              const char *w =
+                  v < 2 ? "Dark" :
+                  v < 7 ? "Lamp-lit" :
+                  v < 13 ? "Deep gloom" :
+                  v < 29 ? "Gloom" :
+                  v < 37 ? "Dull" :
+                  v < 61 ? "Overcast daylight" :
+                  v < 101 ? "Bright overcast" :
+                  v < 151 ? "Full daylight" :
+                  v < 201 ? "Sunlit" :
+                  v < 233 ? "Glare" : "Saturated";
+              if (last != w) {
+                last = w;
+                id(light_level).publish_state(w);
+              }
           - if:
               condition:
                 lambda: |-
@@ -198,20 +223,20 @@ sensor:
       id: room_temp
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 2
+        sorting_weight: 3
     humidity:
       name: Relative Humidity
       id: humidity
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 3
+        sorting_weight: 4
   - platform: dallas_temp
     name: DS18B20 Temperature
     id: ds_temp
     update_interval: 60s
     web_server:
       sorting_group_id: grp_key
-      sorting_weight: 4
+      sorting_weight: 5
     on_value:
       then:
         - logger.log:
