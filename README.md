@@ -117,7 +117,30 @@ wifi:
   password: !secret wifi_password
 ```
 
-To set up a node: publish this repo, flash the template once by USB, then in Home Assistant / ESPHome Device Builder choose **Take control** on the discovered device. Give it an area in Home Assistant; the area is a Home Assistant concept and does not affect the YAML. To pick up a template change, just compile / install that node again.
+### Bringing up a node
+
+The `github://dretful/l12plus/esphome/l12plus.yaml@main` URL must resolve — this
+repo is public, so no publishing step is needed here. If you fork it, update
+`package_import_url` in the template to your own URL.
+
+1. **First USB flash.** In ESPHome Device Builder, flash the template to the
+   board over USB (on an existing card: **INSTALL** → **Plug into the machine
+   running ESPHome** → pick the serial port). The board boots as
+   `l12plus-<MAC>`.
+2. **Wi-Fi.** The config is AP-only with `captive_portal:`, so a fresh board
+   starts the `L12plus Fallback` access point. Join it and enter your Wi-Fi
+   credentials. It then appears on the LAN.
+3. **Take control.** Device Builder → **Discovered** → **Take control** on that
+   board. ESPHome writes `<broadcast-name>.yaml`: the stub shown above, with the
+   `packages:` line and Wi-Fi secrets.
+4. **Install from the stub.** **INSTALL** on the new card (OTA now works). The
+   first compile fetches the package from `@main`. Watch the 70-second boot
+   hardware check to confirm what was found.
+5. In Home Assistant, optionally give the device an area; that's a Home
+   Assistant concept and does not affect the YAML.
+
+To pick up a template change later, just compile / install that node again — the
+package checkout refreshes at most once a day.
 
 Local `secrets.yaml` (never published) needs:
 
