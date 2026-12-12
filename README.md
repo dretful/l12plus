@@ -184,8 +184,10 @@ b. **Take control of the new board.** Back in ESPHome Device Builder, the
    line pointing at the template on GitHub, and your Wi-Fi details from
    `secrets.yaml`. The full template is not copied into the card.
 
-c. **Install from the L12plus card.** Click **INSTALL** on the L12plus card
-   and choose **On the network** ("Compile and upload over the network"). Use
+c. **Install from the L12plus card.** You have changed nothing in the short
+   file, so do **NOT** click **Save**. Click **Install** — either the install
+   icon on the card or the **Install** button in the editor — and choose
+   **On the network** ("Compile and upload over the network"). Use
    the network option here: a USB install overwrites Wi-Fi details entered
    through the captive portal, and no cable is needed now. The first build
    reads the template from GitHub, then sends the firmware over Wi-Fi. When it
