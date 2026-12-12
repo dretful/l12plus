@@ -2,7 +2,15 @@
 
 A small, locally-built room sensor node: a `CORE-ESP32-C3 A12` board with a Hi-Link `HLK-LD2412` 24 GHz mmWave presence radar, plus an SHT40 temperature/humidity board and an optional DS18B20. It runs ESPHome and talks to Home Assistant over the native API — no cloud, no broker, no account.
 
-The firmware config is [esphome/l12plus.yaml](esphome/l12plus.yaml).
+The configuration is the unusual part. There is no YAML file per node: one
+[shared template](esphome/l12plus.yaml) is published here, and each node's card
+in ESPHome Device Builder is only a few lines pointing at it. You take control
+of a board once, keep the name `L12plus`, and a change to that one template
+reaches every node on its next install — no copying config between devices, no
+typing per-node settings by hand. That is why the instructions below are strict
+about names: the benefit only holds while every node looks the same. See
+[Strengths of the generic design](#strengths-of-the-generic-design) and
+[Updating every node from the template](#updating-every-node-from-the-template).
 
 Author: Tony Goodwin — <https://github.com/dretful>
 
