@@ -148,6 +148,11 @@ minute, with no cable.
    [template](esphome/l12plus.yaml), then click **Save YAML**.
 6. **INSTALL** → **Plug into your Home Assistant server** → pick the serial
    port (for example `/dev/ttyACM2`). The board boots as `l12plus-<MAC>`.
+
+   The `l12plus.yaml` card stays in the grid showing **No status**, and its
+   editor warns that `name_add_mac_suffix` is set. That's expected: this card
+   is the USB flash source, not a node card.
+
 7. Continue with **Steps for every board** below.
 
 #### Adding another node (you have the `L12plus` card)
@@ -174,15 +179,28 @@ a. **Give the board your Wi-Fi.** The template does not contain your Wi-Fi
    flag`.
 
 b. **Take control of the new board.** Back in ESPHome Device Builder, the
-   **Discovered** banner at the top shows the new `l12plus-<its MAC>`
-   (for example alongside `l12plus-f47f44`, another node). Click **Take control**
-   next to the new one. **You MUST leave "Friendly name (optional)" BLANK.**
-   Typing one would override the template's `L12plus` name and give this node
-   different device/entity names in Home Assistant, breaking the one-template
-   design. ESPHome Device Builder creates a new L12plus card for it. Click
-   **EDIT** on that card: you'll see a short file holding the device name, a
-   line pointing at the template on GitHub, and your Wi-Fi details from
-   `secrets.yaml`. The full template is not copied into the card.
+   **Discovered** banner lists every board on your network that has not been
+   taken control of (for example `L12plus f47f44` and `L12plus f60638`). Click
+   **Take control** on the new one.
+
+   The **Take control** dialog shows the **Configuration source** (the
+   `github://dretful/l12plus/esphome/l12plus.yaml@main` URL), a **Friendly name
+   (optional)** box **already filled in** with something like `L12plus f60638`,
+   a **Hostname** of `l12plus-f60638`, and **Enable encryption** ticked.
+   **You MUST CLEAR the "Friendly name (optional)" box so it is BLANK.** The
+   box is pre-filled; leaving it alone is not enough. Keeping a name there adds
+   a `friendly_name:` line to the stub that overrides the template's `L12plus`,
+   so Home Assistant gives this node different device and entity names from
+   every other node. Leave **Hostname** and **Enable encryption** as they are,
+   then click **Take control**.
+
+   ESPHome Device Builder creates a new L12plus card (`l12plus-f60638.yaml`),
+   which shows **Online**, with its own Visit page. On a bare board the Visit
+   page shows **NA** for the sensor values and an empty Debug Log — that's
+   expected. Click **EDIT** on that card: you'll see a short file holding the
+   device name, a line pointing at the template on GitHub, the API encryption
+   key, and your Wi-Fi details from `secrets.yaml`. The full template is not
+   copied into the card.
 
 c. **Install from the L12plus card.** You have changed nothing in the short
    file, so do **NOT** click **Save**. Click **Install** — either the install
