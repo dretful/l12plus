@@ -127,9 +127,10 @@ repo is public, so no publishing step is needed here. If you fork it, update
    running ESPHome Device Builder (it appears as a serial port, e.g.
    `/dev/ttyACM2`). In the Builder, flash the template over USB: if you already
    have a config card, use its **INSTALL** → **Plug into the machine running
-   ESPHome** → pick the port; otherwise **+ NEW DEVICE** → name → ESP32-C3,
-   replace the generated YAML with the template, then **INSTALL**. The board
-   boots as `l12plus-<MAC>`.
+   ESPHome** → pick the port; otherwise **Create device** → **Create new
+   project** → search `lolin_c3_mini` → **Select** → device name → **Finish
+   setup**, then **EDIT** the generated YAML and replace it with the template,
+   then **INSTALL**. The board boots as `l12plus-<MAC>`.
 2. **Wi-Fi.** The config is AP-only with `captive_portal:`, so a fresh board
    starts the `L12plus Fallback` access point. Join it and enter your Wi-Fi
    credentials. It then appears on the LAN.
