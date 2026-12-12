@@ -123,10 +123,13 @@ The `github://dretful/l12plus/esphome/l12plus.yaml@main` URL must resolve — th
 repo is public, so no publishing step is needed here. If you fork it, update
 `package_import_url` in the template to your own URL.
 
-1. **First USB flash.** In ESPHome Device Builder, flash the template to the
-   board over USB (on an existing card: **INSTALL** → **Plug into the machine
-   running ESPHome** → pick the serial port). The board boots as
-   `l12plus-<MAC>`.
+1. **First USB flash.** Plug the new board into a USB port on the machine
+   running ESPHome Device Builder (it appears as a serial port, e.g.
+   `/dev/ttyACM2`). In the Builder, flash the template over USB: if you already
+   have a config card, use its **INSTALL** → **Plug into the machine running
+   ESPHome** → pick the port; otherwise **+ NEW DEVICE** → name → ESP32-C3,
+   replace the generated YAML with the template, then **INSTALL**. The board
+   boots as `l12plus-<MAC>`.
 2. **Wi-Fi.** The config is AP-only with `captive_portal:`, so a fresh board
    starts the `L12plus Fallback` access point. Join it and enter your Wi-Fi
    credentials. It then appears on the LAN.
