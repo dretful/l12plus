@@ -131,9 +131,9 @@ repo is public, so no publishing step is needed here. If you fork it, update
      **INSTALL** on that card → **Plug into your Home Assistant server** →
      pick the port.
    - **No `L12plus` card yet** (a fresh install): **Create device** →
-     **Create new project** → search `lolin_c3_mini` → **Select** → device
-     name → **Finish setup** → **EDIT** the generated YAML and replace it with
-     the template → **INSTALL**.
+     **Create new project** → search `WEMOS LOLIN C3 Mini` (board id
+     `lolin_c3_mini`) → **Select** → device name → **Finish setup** → **EDIT**
+     the generated YAML and replace it with the template → **INSTALL**.
 
    The board boots as `l12plus-<MAC>`.
 
