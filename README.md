@@ -217,10 +217,34 @@ c. **Install from the L12plus card.** You have changed nothing in the short
    "not found" / "not reporting". That is expected: the shared config still
    boots, and the missing parts just show as unknown in Home Assistant.
 
-d. **Name it in Home Assistant** (optional). The new device appears under
-   Settings → Devices & services → ESPHome. Open its device page and set an
-   Area (for example "Upstairs sitting room"). That's a Home Assistant label;
-   it does not change the YAML.
+d. **DO NOT change the name in Home Assistant, but set the area if you like**
+   (optional). In **Settings → Devices & services**, the new node appears under
+   **Discovered** as `L12plus (l12plus-f60638)`. Click **Add**, then the **Name
+   and assign** dialog opens.
+
+   **The rule:** leave **Device name** as `L12plus`. Set the **Area** to the room
+   if you want to (for example "Upstairs sitting room").
+
+   Why: this is a deliberate, less common way of working — one published
+   [template](esphome/l12plus.yaml) drives **many** nodes. The same `L12plus`
+   name on every node gives the same entity names and IDs everywhere, so you
+   change the template once and every node picks it up on its next install,
+   without typing anything into each node's config by hand. Changing the name
+   here is only a Home Assistant label (it does not touch the YAML or firmware),
+   but it breaks that sameness: this node's entities get different names and
+   IDs, and anything you write for one node no longer fits the others.
+
+   If you have only one node, or you don't care about that benefit, name it
+   whatever you like. The template still works.
+
+   If you changed nothing the button says **Skip and finish**; if you set an
+   Area it says **Finish**. Click it to complete.
+
+   Changing the **Area** later is harmless — a Home Assistant setting only, no
+   firmware change, no reboot, no entity ID changes. Changing the **Device
+   name** later is also harmless to the firmware, but Home Assistant does not
+   rewrite the entity IDs it created when the device was added, so the name and
+   the IDs can end up disagreeing.
 
 If you later change the template on GitHub, click **INSTALL** on each node's
 card again and choose **On the network**. ESPHome checks GitHub about once a
@@ -240,6 +264,8 @@ Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to 
 **The point:** you can build several of these nodes and never edit a YAML file
 for any individual one. The [template](esphome/l12plus.yaml) is published once;
 each node's card in ESPHome Device Builder is a few lines that point at it.
+This is a different way of working, and the strict naming rules are what keep
+it working across many nodes.
 
 - **One file to look after.** Change the template on GitHub once. The next time
   you install any node, ESPHome reads the new template (it checks GitHub about
