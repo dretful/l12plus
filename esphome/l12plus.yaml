@@ -188,16 +188,16 @@ sensor:
               static std::string last;
               float v = x;
               const char *w =
-                  v < 2 ? "Dark" :
-                  v < 7 ? "Lamp-lit" :
-                  v < 13 ? "Deep gloom" :
-                  v < 29 ? "Gloom" :
-                  v < 37 ? "Dull" :
-                  v < 61 ? "Overcast daylight" :
-                  v < 101 ? "Bright overcast" :
-                  v < 151 ? "Full daylight" :
-                  v < 201 ? "Sunlit" :
-                  v < 233 ? "Glare" : "Saturated";
+                  v < 2 ? "Stygian" :
+                  v < 7 ? "Rushlight" :
+                  v < 13 ? "Gloaming" :
+                  v < 29 ? "Lamplit" :
+                  v < 37 ? "Leaden" :
+                  v < 61 ? "Overcast" :
+                  v < 101 ? "Hazy" :
+                  v < 151 ? "Bright" :
+                  v < 201 ? "Sunny" :
+                  v < 233 ? "Glorious" : "Blazing";
               if (last != w) {
                 last = w;
                 id(light_level).publish_state(w);

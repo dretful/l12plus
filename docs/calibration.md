@@ -1,84 +1,132 @@
 # Light calibration
 
+## What the reading is
+
 `luminance` is the radar's raw **0–255 photodiode byte**, labelled `lx` in
-ESPHome for convenience. It is not lux. The device sits indoors pointing in an
-arbitrary direction, behind a printed case, so the useful output is a **word
-ladder on the in-case scale**, not a lux conversion.
+ESPHome only because the sensor declares `device_class: illuminance`. It is not
+lux. The sensor sits inside a printed case, and the case is aimed at the room's
+occupants for presence — **not at the window**, sometimes towards it, sometimes
+away.
 
-Calibration data: **12 December 2026, 06:00–14:30 UTC**. Labels:
-`sensor.st_00232221_illuminance` (Tempest, outside), the blind automations, and
-this node's raw `luminance`. Blinds open at sunrise + 30m = **08:44:12**, close
-at sunset + 21m50s = **16:26:52**; the `cover.*` entities are `unknown` on this
-installation so the automations are the source of truth. The office light and
-office presence belong to a different room (office), not this node's upstairs
-sitting room, so they are timing markers only, not direct labels.
+So the byte is a **band selector**, not a light meter. Its job is to pick one of
+eleven words. Nothing downstream should depend on the number itself.
 
-## Measured window
+## The contract
 
-30-minute means, UTC. "In-case" is the raw byte (mean, min–max).
+| band | word |
+|---|---|
+| the byte falls in a band | the node publishes that band's word |
 
-| window | Tempest lx mean | in-case byte | blinds |
+That is the whole output. The bands below were set from one installed node in
+one room; a node in another room, aimed elsewhere, or in a different case will
+not produce identical numbers, and does not need to. The words still mean
+"bands of light in this room". If your room sits mostly in one band, move the
+edges in your own copy — that is a normal edit, not a miscalibration.
+
+Band edges are deliberately coarse. If you gate an automation on them, average
+over a minute or two and add hysteresis: a single reading cannot separate two
+neighbouring bands.
+
+## Primary day: 13 December 2026
+
+A full day on the deployed node, upstairs sitting room, blinds on automation.
+Hours are UTC; "byte" is the mean of recorded readings (min–max).
+
+| window | Tempest lx | byte | |
 |---|---|---|---|
-| 06:00–08:30 | 369 (2 → 1,376) | 0.5 (0–2) | closed |
-| 08:30–09:00 | 2,182 | 13.1 (0–28) | opens 08:44:12 |
-| 09:00–09:30 | 5,056 | 59.5 (18–83) | open |
-| 09:30–10:00 | 3,638 | 37.3 (22–77) | open |
-| 10:00–10:30 | 6,148 | 76.9 (19–157) | open |
-| 10:30–11:00 | 10,457 | 122.0 (66–172) | open |
-| 11:00–11:30 | 10,874 | 129.4 (97–180) | open |
-| 11:30–12:00 | 12,126 | 146.8 (100–184) | open |
-| 12:00–12:30 | 9,406 | 138.0 (0–255, glitch) | open |
-| 12:30–13:00 | 7,883 | 240.5 (233–255) | open |
-| 13:00–13:30 | 7,834 | 246.4 (233–255) | open |
-| 13:30–14:00 | 12,138 | no state changes | open |
-| 14:00–14:30 | 10,058 | no state changes | open |
+| 00:30–08:45 | 0 | 0.5 (0–1) | blinds closed, dark |
+| 09:00–10:00 | 6,351 | 77 (40–101) | blind open, cloud and sun |
+| 10:00–11:00 | 13,804 | 135 (99–177) | |
+| 11:00–12:00 | 15,583 | 186 (148–226) | |
+| 12:00–13:00 | 23,894 | 208 (185–255) | clipping at the top |
+| 13:00–14:00 | 28,943 | 180 (138–255) | outside peaked, byte fell |
+| 14:00–15:00 | 14,894 | 134 (105–244) | |
+| 15:00–16:21 | 4,910 | 89 (16–159) | sun off the room |
+| 16:21–17:21 | dusk | 0 | |
+| 17:21–18:41 | 0 | 17.4 (14–20) | room lights on |
 
-**Blind-open signature:** the last `0` is at **08:44:15.09**, 3 s after the
-automation fires; the byte then runs 20–28. Blind attenuation is real: outside
-reached 1,376 lx by 08:29 while the case read 0–1. Current state at 14:48 was
-103.0.
+**The three edges**, which are the most useful part of the day:
 
-**Clean fit** (08:30–12:30, eight bins): `byte = 0.01338 × Tempest_lux − 9.8`,
-**R² 0.962**, ≈13.4 byte per 1,000 lx. This is a correlation between outside
-horizontal illuminance and an in-case byte in a different room — evidence that
-the byte tracks daylight, not a photometric calibration.
+- **Blind open 08:45:20.43.** Last `0` at that second, then 2, 5, 9, 12, 15, 22
+  within 17 s, and 24–28 by 08:47.
+- **Daylight gone 16:21:09.** Zero from then until the lamps.
+- **Room lights 17:21:37.5.** `0` at that second, `20` three seconds later,
+  settling into 14–20.
 
-**Discontinuity, do not fit:** at 12:26:33 a `255`, at 12:26:34 a `0`, then 14
-zeros to 12:27:40; after that only 85 and 74 events per half-hour at 233–255,
-then no recorded changes from 13:04:07 to 14:30. The post-12:26 plateau is
-unusable as a transfer curve; no cause is asserted.
+**The byte follows the light on the sensor, not the sky.** Outside illuminance
+peaked in the 13:00 hour (28,943 lx) while the byte *fell* from 208 to 180: the
+sun had moved off the window. That is the honest reason the two series only
+broadly track — a horizontal outdoor sensor at a weather station, a small patch
+of room behind a blind, and no fixed relationship between them.
 
-Formal note: true twilight (~3.4 lx at the civil-twilight dark limit) is **below
-this byte's resolution**. The ladder below uses indoor words, not meteorological
-ones.
+**Clipping.** 12:56–13:00 read 249–255 (mean 251.6), and 255 again at 13:31:56.
+Direct winter sun saturates the byte, so the brightest part of the day is
+censored, not measured.
+
+## Corroboration: 12 December 2026
+
+Blinds open 08:44:12, close 16:26:52. Eight half-hour bins from 08:30 to 12:30
+correlate with outside illuminance: **byte = 0.01338 × lux − 9.8, R² 0.962**,
+about 13.4 byte per 1,000 lx.
+
+That fit is evidence the byte tracks daylight. It is **not** a transfer
+function, and it does not extrapolate — 13 December shows why:
+
+| outside lx | byte measured | fit predicts |
+|---|---|---|
+| 4,910 | 89 | 56 |
+| 13,804 | 135 | 175 |
+| 23,894 | 208 | 310 |
+| 28,943 | 180 | 378 |
+
+Low end under-predicts, high end over-predicts by a factor of two. The response
+is compressive and clips; do not use the equation to convert anything.
+
+**Excluded data.** At 12:26:33 a `255`, at 12:26:34 a `0`, then fourteen zeros
+to 12:27:40, and from 12:30 to 13:04 a plateau at 233–255 with only 85 and 74
+events per half hour, then no recorded changes at all. That stretch is unusable
+and no cause is asserted. It is why "Blazing" is set from 13 December's
+12:56–13:00 run rather than from the 12 December plateau.
 
 ## Word ladder
 
-| word | in-case byte | basis |
-|---|---|---|
-| Dark / night | 0–1 | **measured** — blinds closed 06:00–08:30, outside up to 1,376 lx |
-| Lamp-lit | 2–6 | **measured** — artificial-light ladder below |
-| Deep gloom | 7–12 | proposed (interpolated gap) |
-| Gloom | 13–28 | **measured** — first 30 min after blind-open at 08:44:12, 2,182 lx outside |
-| Dull / heavy overcast | 29–36 | proposed (interpolated gap) |
-| Overcast daylight | 37–60 | **measured** — 37.3 @ 3,638 lx; 59.5 @ 5,056 lx |
-| Bright overcast | 61–100 | **measured** — 76.9 @ 6,148 lx |
-| Full daylight | 101–150 | **measured** — 122 @ 10,457; 129 @ 10,874; 147 @ 12,126; 138 @ 9,406 lx |
-| Sunlit / very bright | 151–200 | proposed (only transient peaks 157–184 seen) |
-| Glare / near-saturation | 201–232 | proposed (no clean samples) |
-| Saturated / "bright sun" | 233–255 | **measured** — 12:30 onward; 255 held 13:04→14:30 |
+Words are the published interface. Every band below is measured or directly
+observed on the installed node.
 
-The four "proposed" rungs are interpolated from the fit and the word ladder,
-**not measurements**. Rungs from "Sunlit" upward are qualitative only because of
-the 12:26 discontinuity. Use short averages plus hysteresis when turning these
-into decisions; a single reading cannot separate overlapping bands.
+| word | byte | basis |
+|---|---|---|
+| Stygian | 0–1 | measured — 13 Dec night, blinds closed, outside 0 lx |
+| Rushlight | 2–6 | observed — first seconds of the blind-open ramp |
+| Gloaming | 7–12 | observed — blind-open ramp, 08:45:25–29 |
+| Lamplit | 13–28 | measured — room lights 14–20 both evenings; also 08:45–08:47 |
+| Leaden | 29–36 | observed — briefly passed on the morning ramp |
+| Overcast | 37–60 | measured — 59.5 @ 5,056 lx; 13 Dec 09:00 hour, 40–101 |
+| Hazy | 61–100 | measured — 76.9 @ 6,148 lx; 13 Dec 09:00 hour mean 77 |
+| Bright | 101–150 | measured — 122/129/147/138 @ 9.4–12.1k lx; 13 Dec 10:00 and 14:00 hours |
+| Sunny | 151–200 | measured — 13 Dec 11:00 hour, 186 (148–226) |
+| Glorious | 201–232 | measured — 13 Dec 12:00 hour, 208 (185–255) |
+| Blazing | 233–255 | measured — 12:56–13:00 mean 251.6, and 255 at 13:31:56 |
+
+The low words are pre-electric — rushlight, gloaming, lamplit — because there is
+nothing at that end of the scale worth measuring precisely. From `Leaden` up the
+words are the ones a forecast would use, and that is deliberate: "bright" against
+"sunny" is a distinction weather language already makes, and it is exactly the
+line between sun reaching the room and sun filling it.
+
+True twilight (~3.4 lx at the civil-twilight dark limit) is far below this
+byte's resolution, so the ladder uses words for what a room feels like, not
+meteorological measurements.
 
 ## Artificial light
 
-In-case ladder with artificial light (no daylight): all lights on 4–6; one off
-3–5; another off 1–4; another off 1–3; last off 1–2; up to 26 when moved near a
-light. The bands overlap. Out-of-case artificial light read ~113–137 on the same
-byte.
+The installed node reads **14–20** with the room lights on — that is 13 December
+17:21–18:41 (mean 17.4) and 12 December from 16:28 (up to 23, mean 12.5). Both
+evenings land in **Lamplit**.
+
+An earlier bench run with artificial light gave 4–6 with every light on. That
+sequence does not describe the installed node, so the ladder is set from the
+installed readings and those bench figures are not used. Related: up to 26 when
+a source is close, and 113–137 with the same byte out of the case.
 
 ## Temperature reference
 

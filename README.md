@@ -14,6 +14,26 @@ about names: the benefit only holds while every node looks the same. See
 
 Author: Tony Goodwin — <https://github.com/dretful>
 
+## Read this first
+
+This is a **prescriptive build guide**, not a menu of options. Follow it in order
+and use the exact labels shown. There are only two things you type: `L12plus`
+in **Device name** on the first card, and clearing the pre-filled **Friendly
+name (optional)** box when you take control of each node. Everything else is
+click-through.
+
+Why so strict: one published [template](esphome/l12plus.yaml) drives every node.
+Keeping the same `L12plus` name everywhere gives every node the same entity names
+and IDs, so an automation or dashboard written for one works on all of them, and
+one edit to the template reaches every node on its next install. A different
+name on one node gives that node different entity IDs and breaks that sameness.
+Nothing breaks physically and the node still works.
+
+If you only ever build one node, you can ignore the naming rules — the template
+still works. The two places the rules are enforced are the **Take control**
+dialog and Home Assistant's **Name and assign** dialog, both in
+[Bringing up a node](#bringing-up-a-node).
+
 ## What it is for
 
 The node reports **presence, distance and motion energy** from the radar, **room temperature and humidity** from the SHT40, a **second temperature reference** from the DS18B20, and a **0–255 light value** from the radar's own photodiode. One cheap board replaces several separate sensors.
@@ -47,8 +67,8 @@ This is a different way of working, and the strict naming rules are what keep
 it working across many nodes.
 
 - **One file to look after.** Change the template on GitHub once. The next time
-  you install any node, ESPHome reads the new template (it checks GitHub about
-  once a day). No per-node edits, no copying YAML between devices.
+  you install any node, ESPHome reads the new template. No per-node edits, no
+  copying YAML between devices.
 - **No addresses to hunt down.** The ESP finds its own radar at boot from the
   nearby `HLK-LD2412_*` Bluetooth name and picks the closest; a single DS18B20
   needs no serial number typed into the config. Solder the wires and switch it
@@ -132,18 +152,24 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 
 - `name: l12plus` and `friendly_name: L12plus` are the defaults; `name_add_mac_suffix: true` gives a manually flashed device a unique hostname from its own MAC.
 - `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Take control** for a discovered board. With `import_full_config: false`, taking control writes a **small stub** containing a `packages:` line pointing at `github://dretful/l12plus/esphome/l12plus.yaml@main` plus the local Wi-Fi secrets. The body stays in the repo.
-- **All nodes managed this way follow the template.** Every compile or validate reads the package from `@main`, and with `refresh: always` set (see below) it never builds from a stale checkout. No per-node YAML edits beyond that one flag, no `use_address` line.
+- **All nodes managed this way follow the template.** Every compile or validate reads the package from `@main`. No per-node YAML edits beyond that one `packages:` entry, no `use_address` line.
 - Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the stub from local `secrets.yaml`.
 - Extras (SHT40, DS18B20) are declared unconditionally. A node built without them just shows those entities as `unknown`; the basic presence/light node still works.
 - First flash is over USB; later updates are OTA.
 
-The stub that **Take control** writes for you:
+The stub **Take control** writes uses a single-line `github://` entry for
+`packages:`. Use this four-line form instead; it is the only form that carries
+`refresh: always`:
 
 ```yaml
 substitutions:
   name: <discovered-node-name>
 packages:
-  dretful.l12plus: github://dretful/l12plus/esphome/l12plus.yaml@main
+  dretful.l12plus:
+    url: https://github.com/dretful/l12plus.git
+    files: [esphome/l12plus.yaml]
+    ref: main
+    refresh: always
 esphome:
   name: ${name}
   name_add_mac_suffix: false
@@ -151,21 +177,6 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 ```
-
-### Add `refresh: always`
-
-The shorthand above cannot carry a `refresh:` setting, so replace that one line with the expanded form:
-
-```yaml
-packages:
-  dretful.l12plus:
-    url: https://github.com/dretful/l12plus.git
-    files: [esphome/l12plus.yaml]
-    ref: main
-    refresh: always
-```
-
-Without it, ESPHome keeps a cached copy of the repository and only refreshes it about once a day, so an install can quietly build the **previous** template. The detail is in [Updating every node](#updating-every-node-from-the-template). This is a one-time edit per node, made in the same dialog that created the stub.
 
 ### Bringing up a node
 
@@ -182,6 +193,16 @@ each new node's config** still has to compile the whole firmware (about 1,265
 build steps, roughly 14 minutes) before the flash, which itself takes only
 15–20 seconds over the network or USB. Once a node has been built once, a later
 install of that same node takes only a few minutes.
+
+**Before you start:** the local `secrets.yaml` in ESPHome Device Builder must
+contain `wifi_ssid` and `wifi_password`. The stub that **Take control** writes
+references both with `!secret`, so a compile fails without them. Never publish
+this file:
+
+```yaml
+wifi_ssid: ...
+wifi_password: ...
+```
 
 #### First node only (no `L12plus` card yet)
 
@@ -250,12 +271,16 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
   which shows **Online**, with its own Visit page. On a bare board the Visit
   page shows **NA** for the sensor values and an empty Debug Log — that's
   expected. Click **EDIT** on that card: you'll see a short file holding the
-  device name, a line pointing at the template on GitHub, the API encryption
-  key, and your Wi-Fi details from `secrets.yaml`. The full template is not
-  copied into the card.
+  device name, the `packages:` entry pointing at the template on GitHub, the
+  API encryption key, and your Wi-Fi details from `secrets.yaml`. The full
+  template is not copied into the card.
 
-- **c. Install from the L12plus card.** You have changed nothing in the short
-  file, so do **NOT** click **Save**. Click **Install** — either the install
+  Replace the single-line `packages:` entry with the four-line form in
+  [One template for all nodes](#one-template-for-all-nodes), then click
+  **Save YAML**. Change nothing else in the file, and do not touch the card's
+  name.
+
+- **c. Install from the L12plus card.** Click **Install** — either the install
   icon on the card or the **Install** button in the editor — and choose
   **On the network** ("Compile and upload over the network"). Use
   the network option here: a USB install overwrites Wi-Fi details entered
@@ -273,54 +298,31 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
   and assign** dialog opens.
 
   **The rule:** leave **Device name** as `L12plus`. Set the **Area** to the room
-  if you want to (for example "Upstairs sitting room").
-
-  Why: this is a deliberate, less common way of working — one published
-  [template](esphome/l12plus.yaml) drives **many** nodes. The same `L12plus`
-  name on every node gives the same entity names and IDs everywhere, so you
-  change the template once and every node picks it up on its next install,
-  without typing anything into each node's config by hand. Changing the name
-  here is only a Home Assistant label (it does not touch the YAML or firmware),
-  but it breaks that sameness: this node's entities get different names and
-  IDs, and anything you write for one node no longer fits the others.
-
-  If you have only one node, or you don't care about that benefit, name it
-  whatever you like. The template still works.
+  if you want to (for example "Upstairs sitting room"). The reason for the name
+  rule is in [Read this first](#read-this-first); with one node you can ignore
+  it.
 
   If you changed nothing the button says **Skip and finish**; if you set an
   Area it says **Finish**. Click it to complete.
 
-  Changing the **Area** later is harmless — a Home Assistant setting only, no
-  firmware change, no reboot, no entity ID changes. Changing the **Device
-  name** later is also harmless to the firmware, but Home Assistant does not
-  rewrite the entity IDs it created when the device was added, so the name and
+  Changing the **Area** later is harmless — a Home Assistant setting only.
+  Changing the **Device name** later does not touch the firmware, but Home
+  Assistant does not rewrite the entity IDs it already created, so the name and
   the IDs can end up disagreeing.
 
-Local `secrets.yaml` (never published) needs:
-
-```
-wifi_ssid: ...
-wifi_password: ...
-```
-
-That is the whole file. Nothing else goes in it.
-
-The template carries no OTA password. Anyone who can reach the node on your network can reflash it, which is the same position you are in with the open web server on port 80 — both are LAN-only devices, and neither is exposed to the internet by this project. If you want a lock on the firmware door, add it yourself:
-
-```yaml
-ota:
-  - platform: esphome
-    password: !secret ota_password
-```
-
-and the matching `ota_password:` in the stub's `secrets.yaml`.
+The template carries no OTA password. Anyone who can reach the node on your
+network can reflash it — the same position you are in with the open web server
+on port 80. Both are LAN-only here; this project does not expose either to the
+internet. If you want a lock on the firmware door, add `ota:` `password:` to your
+own copy of the template and a third `ota_password:` key to your local
+`secrets.yaml`.
 
 ## Updating every node from the template
 
 This is the payoff for all the naming rules above. The published
 [template](esphome/l12plus.yaml) is the only file you edit; no node holds a copy
 of it. Each node's card has a `packages:` entry pointing at the template on
-`main`, with `refresh: always` set as described above.
+`main`.
 
 **To change something everywhere:**
 
@@ -334,33 +336,9 @@ of it. Each node's card has a `packages:` entry pointing at the template on
    config. With a build folder already present this is a few minutes per node,
    plus 15–20 seconds for the OTA flash. Watch the logs afterwards.
 
-**Why `refresh: always`.** ESPHome caches the GitHub checkout. With the default
-`refresh: 1d` a compile inside that window logs
-
-```
-Skipping update for https://github.com/dretful/l12plus.git@main,
-will refresh on the next run after 17h 58min (refresh: 1d)
-```
-
-and builds the **old** template — so you push a change, install, and nothing
-moves. With `refresh: always` every compile starts with
-
-```
-INFO Updating https://github.com/dretful/l12plus.git@main
-```
-
-so what you install is what you pushed. The cost is one small git fetch per
-compile, a second or two, done by the machine running Device Builder rather
-than by the device. Remove the flag later and you are back to the daily
-refresh; you would then wait up to a day, or compile twice, to see a template
-change.
-
-**Why the naming rules matter here.** Every node keeping `L12plus` gives the
-same entity names and IDs everywhere, so the same automations, dashboards and
-scripts work on every node — nothing has to be re-keyed by hand for each device.
-Rename a node in Home Assistant and its entities stop matching, though the
-firmware update itself still works. With only one node, this benefit is small
-and you can name things as you like.
+**Why the naming rules matter here.** One name on every node means one set of
+entity IDs, so the same automations and dashboards fit every node. See [Read
+this first](#read-this-first).
 
 **If a change goes wrong:** fix or revert that one published file, then install
 the nodes again. There are no per-node copies to hunt down.
@@ -374,9 +352,9 @@ the nodes again. There are no per-node copies to hunt down.
 
 The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order, and shows the **Light Level** word from the calibration ladder alongside the raw `luminance` byte.
 
-<img src="images/visit-page-light-level.png" width="720" alt="Visit page showing Light Level: Gloom">
+<img src="images/visit-page-light-level.png" width="720" alt="Visit page showing Light Level: Lamplit">
 
-Screenshot from the prototype: `luminance` 18 lx (raw byte) reads **Gloom**, with the two log lines and the boot hardware check visible in the Debug Log.
+Screenshot from the prototype: `luminance` 18 lx (raw byte) reads **Lamplit**, with the two log lines and the boot hardware check visible in the Debug Log.
 
 ## Calibration
 
