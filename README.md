@@ -132,7 +132,7 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 
 - `name: l12plus` and `friendly_name: L12plus` are the defaults; `name_add_mac_suffix: true` gives a manually flashed device a unique hostname from its own MAC.
 - `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Take control** for a discovered board. With `import_full_config: false`, taking control writes a **small stub** containing a `packages:` line pointing at `github://dretful/l12plus/esphome/l12plus.yaml@main` plus the local Wi-Fi secrets. The body stays in the repo.
-- **All nodes managed this way follow the template.** Every compile or validate pulls the package from `@main`; ESPHome caches the checkout with a 1-day `refresh`, so a template change reaches every node on its next compile. No per-node YAML edits, no `use_address` line.
+- **All nodes managed this way follow the template.** Every compile or validate reads the package from `@main`, and with `refresh: always` set (see below) it never builds from a stale checkout. No per-node YAML edits beyond that one flag, no `use_address` line.
 - Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the stub from local `secrets.yaml`; the OTA password is a substitution (`ota_password`) with a published default that can be overridden locally.
 - Extras (SHT40, DS18B20) are declared unconditionally. A node built without them just shows those entities as `unknown`; the basic presence/light node still works.
 - First flash is over USB; later updates are OTA.
@@ -151,6 +151,21 @@ wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 ```
+
+### Add `refresh: always`
+
+The shorthand above cannot carry a `refresh:` setting, so replace that one line with the expanded form:
+
+```yaml
+packages:
+  dretful.l12plus:
+    url: https://github.com/dretful/l12plus.git
+    files: [esphome/l12plus.yaml]
+    ref: main
+    refresh: always
+```
+
+Without it, ESPHome keeps a cached copy of the repository and only refreshes it about once a day, so an install can quietly build the **previous** template. The detail is in [Updating every node](#updating-every-node-from-the-template). This is a one-time edit per node, made in the same dialog that created the stub.
 
 ### Bringing up a node
 
@@ -294,8 +309,8 @@ Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to 
 
 This is the payoff for all the naming rules above. The published
 [template](esphome/l12plus.yaml) is the only file you edit; no node holds a copy
-of it. Each node's card has a `packages:` line pointing at
-`github://dretful/l12plus/esphome/l12plus.yaml@main`.
+of it. Each node's card has a `packages:` entry pointing at the template on
+`main`, with `refresh: always` set as described above.
 
 **To change something everywhere:**
 
@@ -309,14 +324,26 @@ of it. Each node's card has a `packages:` line pointing at
    config. With a build folder already present this is a few minutes per node,
    plus 15–20 seconds for the OTA flash. Watch the logs afterwards.
 
-**The one-day cache.** ESPHome keeps a copy of the GitHub checkout and refreshes
-it about once a day (`refresh: 1d`). A compile inside that window says
-"Skipping update … will refresh on the next run after …" and still uses the old
-template. To get the change immediately, either wait for the refresh, or add
-`refresh: always` to that node's `packages:` entry — ESPHome's own log
-suggests this — but that is a per-node edit, which is what the design avoids.
-For a two-node test, waiting is the cleanest option; otherwise use
-`refresh: always` temporarily on the two stubs and remove it afterwards.
+**Why `refresh: always`.** ESPHome caches the GitHub checkout. With the default
+`refresh: 1d` a compile inside that window logs
+
+```
+Skipping update for https://github.com/dretful/l12plus.git@main,
+will refresh on the next run after 17h 58min (refresh: 1d)
+```
+
+and builds the **old** template — so you push a change, install, and nothing
+moves. With `refresh: always` every compile starts with
+
+```
+INFO Updating https://github.com/dretful/l12plus.git@main
+```
+
+so what you install is what you pushed. The cost is one small git fetch per
+compile, a second or two, done by the machine running Device Builder rather
+than by the device. Remove the flag later and you are back to the daily
+refresh; you would then wait up to a day, or compile twice, to see a template
+change.
 
 **Why the naming rules matter here.** Every node keeping `L12plus` gives the
 same entity names and IDs everywhere, so the same automations, dashboards and
