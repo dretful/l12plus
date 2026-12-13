@@ -89,13 +89,6 @@ text_sensor:
     web_server:
       sorting_group_id: grp_key
       sorting_weight: 3
-  - platform: wifi_info
-    mac_address:
-      name: "MAC Address"
-      icon: mdi:network-outline
-      web_server:
-        sorting_group_id: grp_key
-        sorting_weight: 9
   - platform: template
     name: "Node Name"
     lambda: return std::string("${name}");
