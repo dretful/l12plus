@@ -1,7 +1,7 @@
 # ============================================================================
 # L12plus - shared template
-# For normal use: EDIT NOTHING. Publish this file and adopt each node from HA;
-# the Device Builder writes the unique node name into substitutions below.
+# For normal use: EDIT NOTHING. Publish this file and Take control of each node
+# in the ESPHome Device Builder; it writes the unique node name into substitutions below.
 # For a manual USB flash: EDIT the two substitutions below; Wi-Fi credentials
 # go in local secrets.yaml or are set through the captive portal.
 # ---------------------------- DO NOT EDIT BELOW -----------------------------
@@ -88,21 +88,21 @@ text_sensor:
     icon: mdi:weather-sunny
     web_server:
       sorting_group_id: grp_key
-      sorting_weight: 2
+      sorting_weight: 3
   - platform: wifi_info
     mac_address:
       name: "MAC Address"
       icon: mdi:network-outline
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 8
+        sorting_weight: 9
   - platform: template
     name: "Node Name"
     lambda: return std::string("${name}");
     icon: mdi:identifier
     web_server:
       sorting_group_id: grp_key
-      sorting_weight: 9
+      sorting_weight: 0
 
 binary_sensor:
   - platform: status
@@ -116,17 +116,17 @@ binary_sensor:
       id: presence
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 0
+        sorting_weight: 1
     has_moving_target:
       name: Moving Target
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 6
+        sorting_weight: 7
     has_still_target:
       name: Still Target
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 7
+        sorting_weight: 8
 
 sensor:
   - platform: internal_temperature
@@ -190,7 +190,7 @@ sensor:
       icon: mdi:brightness-5
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 1
+        sorting_weight: 2
       on_value:
         then:
           - lambda: |-
@@ -236,20 +236,20 @@ sensor:
       id: room_temp
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 3
+        sorting_weight: 4
     humidity:
       name: Relative Humidity
       id: humidity
       web_server:
         sorting_group_id: grp_key
-        sorting_weight: 4
+        sorting_weight: 5
   - platform: dallas_temp
     name: DS18B20 Temperature
     id: ds_temp
     update_interval: 60s
     web_server:
       sorting_group_id: grp_key
-      sorting_weight: 5
+      sorting_weight: 6
     on_value:
       then:
         - logger.log:
