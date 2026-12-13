@@ -352,9 +352,9 @@ the nodes again. There are no per-node copies to hunt down.
 
 The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order, and shows the **Light Level** word from the calibration ladder alongside the raw `luminance` byte.
 
-<img src="images/visit-page-light-level.png" width="720" alt="Visit page showing Light Level: Lamplit">
+<img src="images/visit-page-light-level.png" width="720" alt="Visit page showing Light Level: Gloaming">
 
-Screenshot from the prototype: `luminance` 18 lx (raw byte) reads **Lamplit**, with the two log lines and the boot hardware check visible in the Debug Log.
+Screenshot from the prototype: with the room lights on, the raw `luminance` byte reads **Gloaming**, with the two log lines and the boot hardware check visible in the Debug Log.
 
 ## Calibration
 
