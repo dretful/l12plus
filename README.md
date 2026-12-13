@@ -204,82 +204,82 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
 
 #### Steps for every board
 
-1. **a. Give the board your Wi-Fi.** The template does not contain your Wi-Fi
-   name and password, so after about a minute the board starts its own small
-   Wi-Fi network called `L12plus Fallback`. On a phone or laptop, connect to
-   that network; a setup page opens automatically (if not, open
-   `http://192.168.4.1/` in a browser). Enter your usual Wi-Fi network name
-   and password there and save. The board restarts and joins your normal Wi-Fi.
-   **How to tell it worked:** `L12plus Fallback` disappears from your Wi-Fi list,
-   the new `l12plus-<its MAC>` shows in the **Discovered** banner (step b), and
-   the serial **LOGS** show `wifi: Connected` followed by `wifi cleared Warning
-   flag`.
+- **a. Give the board your Wi-Fi.** The template does not contain your Wi-Fi
+  name and password, so after about a minute the board starts its own small
+  Wi-Fi network called `L12plus Fallback`. On a phone or laptop, connect to
+  that network; a setup page opens automatically (if not, open
+  `http://192.168.4.1/` in a browser). Enter your usual Wi-Fi network name
+  and password there and save. The board restarts and joins your normal Wi-Fi.
+  **How to tell it worked:** `L12plus Fallback` disappears from your Wi-Fi list,
+  the new `l12plus-<its MAC>` shows in the **Discovered** banner (step b), and
+  the serial **LOGS** show `wifi: Connected` followed by `wifi cleared Warning
+  flag`.
 
-2. **b. Take control of the new board.** Back in ESPHome Device Builder, the
-   **Discovered** banner lists every board on your network that has not been
-   taken control of (for example `L12plus f47f44` and `L12plus f60638`). Click
-   **Take control** on the new one.
+- **b. Take control of the new board.** Back in ESPHome Device Builder, the
+  **Discovered** banner lists every board on your network that has not been
+  taken control of (for example `L12plus f47f44` and `L12plus f60638`). Click
+  **Take control** on the new one.
 
-   The **Take control** dialog shows the **Configuration source** (the
-   `github://dretful/l12plus/esphome/l12plus.yaml@main` URL), a **Friendly name
-   (optional)** box **already filled in** with something like `L12plus f60638`,
-   a **Hostname** of `l12plus-f60638`, and **Enable encryption** ticked.
-   **You MUST CLEAR the "Friendly name (optional)" box so it is BLANK.** The
-   box is pre-filled; leaving it alone is not enough. Keeping a name there adds
-   a `friendly_name:` line to the stub that overrides the template's `L12plus`,
-   so Home Assistant gives this node different device and entity names from
-   every other node. Leave **Hostname** and **Enable encryption** as they are,
-   then click **Take control**.
+  The **Take control** dialog shows the **Configuration source** (the
+  `github://dretful/l12plus/esphome/l12plus.yaml@main` URL), a **Friendly name
+  (optional)** box **already filled in** with something like `L12plus f60638`,
+  a **Hostname** of `l12plus-f60638`, and **Enable encryption** ticked.
+  **You MUST CLEAR the "Friendly name (optional)" box so it is BLANK.** The
+  box is pre-filled; leaving it alone is not enough. Keeping a name there adds
+  a `friendly_name:` line to the stub that overrides the template's `L12plus`,
+  so Home Assistant gives this node different device and entity names from
+  every other node. Leave **Hostname** and **Enable encryption** as they are,
+  then click **Take control**.
 
-   ESPHome Device Builder creates a new L12plus card (`l12plus-f60638.yaml`),
-   which shows **Online**, with its own Visit page. On a bare board the Visit
-   page shows **NA** for the sensor values and an empty Debug Log — that's
-   expected. Click **EDIT** on that card: you'll see a short file holding the
-   device name, a line pointing at the template on GitHub, the API encryption
-   key, and your Wi-Fi details from `secrets.yaml`. The full template is not
-   copied into the card.
+  ESPHome Device Builder creates a new L12plus card (`l12plus-f60638.yaml`),
+  which shows **Online**, with its own Visit page. On a bare board the Visit
+  page shows **NA** for the sensor values and an empty Debug Log — that's
+  expected. Click **EDIT** on that card: you'll see a short file holding the
+  device name, a line pointing at the template on GitHub, the API encryption
+  key, and your Wi-Fi details from `secrets.yaml`. The full template is not
+  copied into the card.
 
-3. **c. Install from the L12plus card.** You have changed nothing in the short
-   file, so do **NOT** click **Save**. Click **Install** — either the install
-   icon on the card or the **Install** button in the editor — and choose
-   **On the network** ("Compile and upload over the network"). Use
-   the network option here: a USB install overwrites Wi-Fi details entered
-   through the captive portal, and no cable is needed now. The first build
-   reads the template from GitHub, then sends the firmware over Wi-Fi. When it
-   finishes, click **LOGS** on the card. About 70 seconds after the board
-   restarts you'll see "Hardware check:" and four lines — Radar BLE, Radar
-   data, SHT40, DS18B20. For example, on a board with no radar or sensors attached, all four say
-   "not found" / "not reporting". That is expected: the shared config still
-   boots, and the missing parts just show as unknown in Home Assistant.
+- **c. Install from the L12plus card.** You have changed nothing in the short
+  file, so do **NOT** click **Save**. Click **Install** — either the install
+  icon on the card or the **Install** button in the editor — and choose
+  **On the network** ("Compile and upload over the network"). Use
+  the network option here: a USB install overwrites Wi-Fi details entered
+  through the captive portal, and no cable is needed now. The first build
+  reads the template from GitHub, then sends the firmware over Wi-Fi. When it
+  finishes, click **LOGS** on the card. About 70 seconds after the board
+  restarts you'll see "Hardware check:" and four lines — Radar BLE, Radar
+  data, SHT40, DS18B20. For example, on a board with no radar or sensors attached, all four say
+  "not found" / "not reporting". That is expected: the shared config still
+  boots, and the missing parts just show as unknown in Home Assistant.
 
-4. **d. DO NOT change the name in Home Assistant, but set the area if you like**
-   (optional). In **Settings → Devices & services**, the new node appears under
-   **Discovered** as `L12plus (l12plus-f60638)`. Click **Add**, then the **Name
-   and assign** dialog opens.
+- **d. DO NOT change the name in Home Assistant, but set the area if you like**
+  (optional). In **Settings → Devices & services**, the new node appears under
+  **Discovered** as `L12plus (l12plus-f60638)`. Click **Add**, then the **Name
+  and assign** dialog opens.
 
-   **The rule:** leave **Device name** as `L12plus`. Set the **Area** to the room
-   if you want to (for example "Upstairs sitting room").
+  **The rule:** leave **Device name** as `L12plus`. Set the **Area** to the room
+  if you want to (for example "Upstairs sitting room").
 
-   Why: this is a deliberate, less common way of working — one published
-   [template](esphome/l12plus.yaml) drives **many** nodes. The same `L12plus`
-   name on every node gives the same entity names and IDs everywhere, so you
-   change the template once and every node picks it up on its next install,
-   without typing anything into each node's config by hand. Changing the name
-   here is only a Home Assistant label (it does not touch the YAML or firmware),
-   but it breaks that sameness: this node's entities get different names and
-   IDs, and anything you write for one node no longer fits the others.
+  Why: this is a deliberate, less common way of working — one published
+  [template](esphome/l12plus.yaml) drives **many** nodes. The same `L12plus`
+  name on every node gives the same entity names and IDs everywhere, so you
+  change the template once and every node picks it up on its next install,
+  without typing anything into each node's config by hand. Changing the name
+  here is only a Home Assistant label (it does not touch the YAML or firmware),
+  but it breaks that sameness: this node's entities get different names and
+  IDs, and anything you write for one node no longer fits the others.
 
-   If you have only one node, or you don't care about that benefit, name it
-   whatever you like. The template still works.
+  If you have only one node, or you don't care about that benefit, name it
+  whatever you like. The template still works.
 
-   If you changed nothing the button says **Skip and finish**; if you set an
-   Area it says **Finish**. Click it to complete.
+  If you changed nothing the button says **Skip and finish**; if you set an
+  Area it says **Finish**. Click it to complete.
 
-   Changing the **Area** later is harmless — a Home Assistant setting only, no
-   firmware change, no reboot, no entity ID changes. Changing the **Device
-   name** later is also harmless to the firmware, but Home Assistant does not
-   rewrite the entity IDs it created when the device was added, so the name and
-   the IDs can end up disagreeing.
+  Changing the **Area** later is harmless — a Home Assistant setting only, no
+  firmware change, no reboot, no entity ID changes. Changing the **Device
+  name** later is also harmless to the firmware, but Home Assistant does not
+  rewrite the entity IDs it created when the device was added, so the name and
+  the IDs can end up disagreeing.
 
 Local `secrets.yaml` (never published) needs:
 
