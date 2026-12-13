@@ -133,7 +133,7 @@ Print settings: 0.4 mm nozzle, 0.20 mm layer, 0.42–0.45 mm line width, 3–4 p
 - `name: l12plus` and `friendly_name: L12plus` are the defaults; `name_add_mac_suffix: true` gives a manually flashed device a unique hostname from its own MAC.
 - `project` and `dashboard_import` are set, so the ESPHome Device Builder offers **Take control** for a discovered board. With `import_full_config: false`, taking control writes a **small stub** containing a `packages:` line pointing at `github://dretful/l12plus/esphome/l12plus.yaml@main` plus the local Wi-Fi secrets. The body stays in the repo.
 - **All nodes managed this way follow the template.** Every compile or validate reads the package from `@main`, and with `refresh: always` set (see below) it never builds from a stale checkout. No per-node YAML edits beyond that one flag, no `use_address` line.
-- Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the stub from local `secrets.yaml`; the OTA password is a substitution (`ota_password`) with a published default that can be overridden locally.
+- Remote packages cannot contain `!secret` lookups. Wi-Fi credentials are supplied by the stub from local `secrets.yaml`.
 - Extras (SHT40, DS18B20) are declared unconditionally. A node built without them just shows those entities as `unknown`; the basic presence/light node still works.
 - First flash is over USB; later updates are OTA.
 
@@ -303,7 +303,17 @@ wifi_ssid: ...
 wifi_password: ...
 ```
 
-Optional: `ota_password: ...`, then add `ota_password: !secret ota_password` to that node's `substitutions` to override the published default.
+That is the whole file. Nothing else goes in it.
+
+The template carries no OTA password. Anyone who can reach the node on your network can reflash it, which is the same position you are in with the open web server on port 80 — both are LAN-only devices, and neither is exposed to the internet by this project. If you want a lock on the firmware door, add it yourself:
+
+```yaml
+ota:
+  - platform: esphome
+    password: !secret ota_password
+```
+
+and the matching `ota_password:` in the stub's `secrets.yaml`.
 
 ## Updating every node from the template
 
