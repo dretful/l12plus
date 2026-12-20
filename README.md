@@ -311,10 +311,12 @@ Do **NOT** run **Create device** again, or that node ends up with two cards.
   the IDs can end up disagreeing.
 
 The template carries no OTA password. Anyone who can reach the node on your
-network can reflash it — the same position you are in with the open web server
-on port 80. Both are LAN-only here; this project does not expose either to the
-internet. If you want a lock on the firmware door, add `ota:` `password:` to your
-own copy of the template and a third `ota_password:` key to your local
+network can reflash it through the ESPHome native API — the same position you
+are in with the open web server on port 80. OTA from the Visit page is disabled
+(`web_server: ota: false`); the captive portal keeps its OTA fallback while its
+access point is up. Both are LAN-only here; this project does not expose either
+to the internet. If you want a lock on the firmware door, add `ota:` `password:`
+to your own copy of the template and a third `ota_password:` key to your local
 `secrets.yaml`.
 
 ## Updating every node from the template
@@ -342,6 +344,18 @@ this first](#read-this-first).
 
 **If a change goes wrong:** fix or revert that one published file, then install
 the nodes again. There are no per-node copies to hunt down.
+
+**Web view add-on file.** The template sets `web_server: js_include: "addons.js"`,
+which serves a small JavaScript module as `/0.js` to put a docs link on the Visit
+page. That file is **not** fetched from GitHub: `js_include` resolves relative to
+the node's YAML, so copy [`esphome/addons.js`](esphome/addons.js) into the same
+ESPHome config directory as each node's stub (for example
+`/homeassistant/esphome/addons.js`) before compiling. Without it the build fails
+on a missing file. The add-on only runs with `js_url` left at its default and
+`local:` off — with `local: true` the embedded interface does not load `/0.js`.
+The hosted version 3 interface itself comes from `oi.esphome.io`, so the browser
+needs internet access unless you switch to `local: true` (which then disables the
+add-on).
 
 ## Logging
 
