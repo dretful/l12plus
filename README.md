@@ -52,7 +52,7 @@ Those automations are **not part of this repo**. The covers and the A/C are sepa
 
 ## Why it might be useful
 
-**Chip heat is not room temperature.** The ESP runs at ~51 °C while the room is ~20 °C. A plain "ESP Temperature" entity is useless as an ambient reading. The printed case has a vented, double-wall divider that puts the SHT40 in its own heat-isolated chamber. Measured on the prototype: SHT40 **24.23 °C**, DS18B20 on the floor **23.25 °C**, ESP chip **51.40 °C**. The chamber reads the room, not the processor.
+**Chip heat is not room temperature.** The ESP runs at ~51 °C while the room is ~20 °C. A plain "ESP Temperature" entity is useless as an ambient reading. The printed case has a vented, double-wall divider that puts the SHT40 in its own heat-isolated chamber. On the prototype the raw SHT40 still read about 3 K high because ESP-side heat leaks into that chamber: SHT40 **24.23 °C**, DS18B20 on the floor **23.25 °C**, ESP chip **51.40 °C**. The chamber is the right place for the sensor; the published template's correction is what makes its **Room Temperature** label true — it removes that coupling using the ESP chip temperature. See [docs/temperature-calibration.md](docs/temperature-calibration.md).
 
 **Presence needs to be trustworthy.** mmWave detects a stationary person, unlike a PIR. Combined with temperature and light, that's enough to decide whether a room is occupied, whether it's overheating, and whether the sun is doing the heating.
 
@@ -364,7 +364,7 @@ add-on).
 - `Presence: yes | Light: 13` — on a light read, rate-limited by the **Log Interval** control on the device page (1–60 s, default 60 s, restored across reboots).
 - `Room: 24.7C | RH: 38.9 | DS: 27.1C` — on the 60 s temperature poll.
 
-The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order, and shows the **Light Level** word from the calibration ladder alongside the raw `luminance` byte.
+The Visit page (`web_server` version 3) groups entities into **Key Data**, **Supporting**, **Controls**, **Diagnostics**, in that order, and shows the **Light Level** word from the calibration ladder alongside the raw `luminance` byte. Every field, and how to set the two calibration inputs, is described in [docs/device-view.md](docs/device-view.md).
 
 <img src="images/visit-page-light-level.png" width="720" alt="Visit page showing Light Level: Gloaming">
 
@@ -373,6 +373,8 @@ Screenshot from the prototype: with the room lights on, the raw `luminance` byte
 ## Calibration
 
 The printed case attenuates the radar's light reading, so thresholds must be set on the **in-case** scale, not by copying an uncovered module's 0–255 numbers. See [docs/calibration.md](docs/calibration.md).
+
+Temperature, humidity and the DS18B20 are corrected by two per-node inputs. How the correction was derived, and what is still untested, is in [docs/temperature-calibration.md](docs/temperature-calibration.md); the Visit page is described field by field in [docs/device-view.md](docs/device-view.md).
 
 ## Licence and credits
 

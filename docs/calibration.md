@@ -130,11 +130,15 @@ a source is close, and 113–137 with the same byte out of the case.
 
 ## Temperature reference
 
-The SHT40 sits in the heat-isolated chamber; the DS18B20 is a room reference on
-a 1 m wire. Their difference is a check on the divider.
+The SHT40 sits in the heat-isolated chamber; the DS18B20 is on a 1 m wire away
+from case heat. Their difference was one of the checks that established the
+ESP → SHT40 coupling: see [temperature-calibration.md](temperature-calibration.md)
+for the setup, the coefficient k, the choice of air anchor and the per-node
+**PR Offset**.
 
 Measured before relocation: SHT40 **24.23 °C**, DS18B20 **23.25 °C**, ESP chip
 **51.40 °C**. Moving the DS18B20 to ~5 cm from the case made it read warmer than
 the room (DS 27.1 °C vs Room 24.7 °C), as expected from case heat. Take
 isolation readings with the DS18B20 away from the case. Re-measuring after the
-Ø5 mm divider cable hole is glued is still pending.
+Ø5 mm divider cable hole is glued is still pending: k is a property of this
+build, so gluing the hole changes it.
