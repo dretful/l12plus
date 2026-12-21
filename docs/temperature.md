@@ -6,6 +6,7 @@ This node reports three temperatures: ESP chip (internal), SHT40 (in the vented 
 - The ESP chip runs much hotter than room air (for example ~43–53 °C). It is not an ambient reading; use it as a device-health/self-heating indicator, and as the power proxy in the correction below.
 - The SHT40 sits in a vented, heat-isolated chamber away from the ESP, but ESP-side heat still leaks into it. Its raw reading sits about 3 K above room air at normal dissipation.
 - The published template corrects that with a linear coupling from the ESP chip temperature, and rescales RH to the corrected temperature. The measurements, the coefficient k, the choice of air anchor and the limits are in [temperature-calibration.md](temperature-calibration.md).
+- A 24-hour run over air 18–21 °C found no gain error in the correction, and the DS18B20 offsets stayed constant; the sheet's per-probe offsets are fixed constants, not curves.
 
 ## What is not a calibrated "room temperature"
 - No sensor here is a calibrated/traceable reference. The SHT40 is typically accurate to about ±0.2 °C (by spec), so it is the best reference on this node, but that is not a calibration certificate.

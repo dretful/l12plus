@@ -88,17 +88,47 @@ The SHT40 measures RH at the warm chamber temperature. Rescaling to the
 corrected temperature (Magnus formula, same vapour pressure) is what
 `rh_correction` does: ~38.9% became ~47.7% at ~19.1 °C air.
 
+## The 24-hour check
+
+The correction went live at 23:07 UTC on 20 December, so the record has ~19 h
+of corrected data plus the raw hours before it. Hourly means (UTC, 21 December)
+from the long-term statistics:
+
+| hour | air (WS) | ESP−air | SHT−WS | DS−WS | G−WS | low `dc/df`−WS |
+|---|---|---|---|---|---|---|
+| 00:00 | 20.99 | 26.08 | +0.46 | −0.05 | +3.37 | −5.04 |
+| 05:00 | 18.15 | 25.70 | +0.33 | +0.19 | +3.65 | −5.16 |
+| 17:00 | 18.31 | 26.25 | +0.21 | −0.06 | +3.63 | −5.51 |
+
+Air fell ~21 → ~18 °C with a natural ~3 K re-warm/cool cycle between 00:00 and
+08:00; ESP−air settled near 26 K, a fourth dissipation state below the 23–34 K
+tested deliberately. Over the 18 corrected hours the corrected SHT sat
+**+0.11…+0.46 K** above WS (mean +0.28), with no trend against air temperature
+or ESP−air: no gain error, no curvature. Corrected DS sat −0.13…+0.19 K from WS
+(mean +0.06), so the −4.375 offset holds at lower air. The other families kept
+fixed offsets too — I ≈ −0.36, label 2 ≈ −0.75, label 3 ≈ −0.1…−0.3, consensus
+six ~0, G +3.6, `dc/df` low −5.0…−5.5 — so DS offsets are constants, not gain
+errors, and the consensus anchor is stable across the excursion. Corrected RH
+held ~45–46.6% throughout.
+
+That +0.28 K residual is either a slightly low k (k ≈ 0.105 would close it) or
+a genuine air gradient between the chamber and the pile where WS sits. Without
+a traceable reference these cannot be separated, so k is left at 0.095 rather
+than tuned to the anchor. If a node needs WS-anchored air exactly, both inputs
+are live: adjust **SHT Coupling k** or accept the residual as a constant offset.
+
 ## What is and is not established
 
-- Established: k flat against dissipation over ESP−air 23–34 K; PR offset
-  constant over ~1.75 K of air cooling.
-- Pending: k at much lower absolute air temperature (overnight, ~8 h with cold
-  radiators) — this separates a fixed offset from a gain error.
+- Established: k flat against dissipation over ESP−air 23–34 K and again near
+  26 K; no gain error over air 18–21 °C; PR offset constant over ~3 K of air
+  cooling and ~24 h; all DS family offsets fixed, not gain errors. See
+  [The 24-hour check](#the-24-hour-check).
 - Pending: k after the Ø5 mm divider cable hole is glued. k is a lumped property
   of *this build* (hole, divider, cable mass, venting, cardboard cover, chip
   thermal resistance), so gluing the hole changes it. See
   [calibration.md](calibration.md), "Re-measuring ... is still pending".
-- Not claimed: a calibrated/traceable room temperature.
+- Not claimed: a calibrated/traceable room temperature, or behaviour outside
+  air 18–21 °C and ESP−air 23–34 K.
 
 ## Setting the values on a node
 
@@ -114,7 +144,9 @@ Corrected values are published over the API, so HA history, statistics,
 automations, dashboards and the device web view all see the nett values; the raw
 readings are not exposed as separate entities. To recover the raw SHT from the
 corrected entity: `raw = (1−k)·corrected + k·ESP`. Setting k = 0 temporarily
-restores the raw SHT for a check, with no reflash.
+restores the raw SHT for a check, with no reflash. A ~+0.3 K residual against
+the WS anchor is expected with k = 0.095; see
+[The 24-hour check](#the-24-hour-check).
 
 The **BLE Scan** switch (Diagnostics) is the no-flash heat lever: off to cool the
 ESP, on to heat it again; it boots ON. Use it with the chamber settled and the
