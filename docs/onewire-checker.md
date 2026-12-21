@@ -45,10 +45,18 @@ were used for.
   **enumeration order**. `[C][dallas.temp.sensor:037]: Address: 0x...` shows
   what each slot is bound to. `[W][dallas.temp.sensor:034]: Unable to select an
   address` means an empty slot.
-- **Slot letters are index/enumeration order, not addresses.** They can shift
-  after a reboot or when a probe is unplugged, because the 10 s lambda rebinds
-  by index. **Addresses are stable.** Use the **short ID** — the last 8 hex
-  characters of the long address — as the probe's identity.
+- **Slot letters are index/enumeration order, not addresses.** The 10 s lambda
+  binds `index: n` to `devs[n]`, the nth address from `id(ow_bus).search()`.
+  Search order follows ROM codes, so an *identical* set on the same bus repeats;
+  but adding, removing or even momentarily losing a probe reshuffles every index
+  above it. **Assume a probe will get a different letter** if it is unplugged and
+  plugged in again for a later run, especially with a different subset.
+  **Addresses are stable.** Use the **short ID** — the last 8 hex characters of
+  the long address — as the probe's identity, and record every reading against
+  that, never against a slot letter. On reconnecting, read
+  `[C][gpio.one_wire:094]` and `[C][dallas.temp.sensor:037]: Address:` to
+  rebuild the letter-to-short-ID map before using any slot. The offsets in the
+  calibration sheet belong to the address, so they survive re-plugging.
 - The web view shows `DS18B20 A`…`X` (unknown for empty slots), the
   **Update Interval** control, `Resolution`, and the diagnostics above.
   `Restart` re-enumerates the bus.
@@ -57,8 +65,8 @@ were used for.
 
 Print one label per short ID, then hold a probe between your fingers and watch
 which slot's temperature jumps. Apply the matching short-ID label to that
-probe. Keep the bus unplugged-and-replugged-free during this: moving wires can
-change enumeration order. The fast 0.5 s default Update Interval is for exactly
+probe. Keep the bus untouched during this: any unplug/replug can reshuffle the letters
+mid-identification. The fast 0.5 s default Update Interval is for exactly
 this job; slow it down for long logging runs.
 
 ## Calibrating
