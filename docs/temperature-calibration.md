@@ -18,6 +18,8 @@ to the DS18B20.
 - Prototype node `l12plus-f47f44`, ESP32-C3, upstairs sitting room.
 - All DS18B20 probes were in the same air in a cardboard-covered pile next to the
   SHT40 end of the case, up to ~40 mm apart, with the radiator updraft detached.
+  Two identical [batch checkers](onewire-checker.md) enumerated them on one bus
+  each.
 - The workshop probe "temp on wire" (WS, `0xd00000005934e128`) and the consensus
   group were the air anchor. The SHT40 (±0.2 °C by spec) is a practical reference,
   **not** a calibrated/traceable one.

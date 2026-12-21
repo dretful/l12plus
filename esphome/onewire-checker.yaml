@@ -1,0 +1,348 @@
+# L12plus DS18B20 batch checker - see docs/onewire-checker.md
+# Copy next to your node YAML in the ESPHome config directory and give each
+# checker its own name. Wi-Fi credentials come from the local secrets.yaml.
+substitutions:
+  name: "onewire-checker"
+  friendly_name: "onewire checker"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp8266:
+  board: esp01_1m
+
+logger:
+  level: DEBUG
+
+debug:
+  update_interval: 10s
+
+api:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap: {}
+
+captive_portal:
+
+web_server:
+  port: 80
+
+button:
+  - platform: restart
+    name: "Restart"
+
+one_wire:
+  - platform: gpio
+    id: ow_bus
+    pin:
+      number: GPIO2
+
+number:
+  - platform: template
+    name: "Update Interval"
+    id: ds_update_interval
+    min_value: 0.5
+    max_value: 120
+    step: 0.1
+    unit_of_measurement: "s"
+    mode: box
+    initial_value: 0.5
+    restore_value: true
+    optimistic: true
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "Reset Reason"
+  - platform: template
+    name: "Resolution"
+    lambda: |-
+      return {"11-bit"};
+    update_interval: 60s
+
+sensor:
+  - platform: dallas_temp
+    id: ds_a
+    index: 0
+    name: "DS18B20 A"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_b
+    index: 1
+    name: "DS18B20 B"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_c
+    index: 2
+    name: "DS18B20 C"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_d
+    index: 3
+    name: "DS18B20 D"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_e
+    index: 4
+    name: "DS18B20 E"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_f
+    index: 5
+    name: "DS18B20 F"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_g
+    index: 6
+    name: "DS18B20 G"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_h
+    index: 7
+    name: "DS18B20 H"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_i
+    index: 8
+    name: "DS18B20 I"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_j
+    index: 9
+    name: "DS18B20 J"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_k
+    index: 10
+    name: "DS18B20 K"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_l
+    index: 11
+    name: "DS18B20 L"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_m
+    index: 12
+    name: "DS18B20 M"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_n
+    index: 13
+    name: "DS18B20 N"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_o
+    index: 14
+    name: "DS18B20 O"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_p
+    index: 15
+    name: "DS18B20 P"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_q
+    index: 16
+    name: "DS18B20 Q"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_r
+    index: 17
+    name: "DS18B20 R"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_s
+    index: 18
+    name: "DS18B20 S"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_t
+    index: 19
+    name: "DS18B20 T"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_u
+    index: 20
+    name: "DS18B20 U"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_v
+    index: 21
+    name: "DS18B20 V"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_w
+    index: 22
+    name: "DS18B20 W"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: dallas_temp
+    id: ds_x
+    index: 23
+    name: "DS18B20 X"
+    resolution: 11
+    update_interval: never
+    accuracy_decimals: 2
+    unit_of_measurement: ""
+  - platform: wifi_signal
+    name: "WiFi Signal"
+    update_interval: 60s
+  - platform: uptime
+    name: "Uptime"
+    update_interval: 60s
+  - platform: debug
+    free:
+      name: "Heap Free"
+    block:
+      name: "Heap Max Block"
+    fragmentation:
+      name: "Heap Fragmentation"
+    loop_time:
+      name: "Loop Time"
+
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          id(ow_bus).search();
+          auto &devs = id(ow_bus).get_devices();
+          id(ds_a).set_address(devs.size() > 0 ? devs[0] : 0);
+          id(ds_b).set_address(devs.size() > 1 ? devs[1] : 0);
+          id(ds_c).set_address(devs.size() > 2 ? devs[2] : 0);
+          id(ds_d).set_address(devs.size() > 3 ? devs[3] : 0);
+          id(ds_e).set_address(devs.size() > 4 ? devs[4] : 0);
+          id(ds_f).set_address(devs.size() > 5 ? devs[5] : 0);
+          id(ds_g).set_address(devs.size() > 6 ? devs[6] : 0);
+          id(ds_h).set_address(devs.size() > 7 ? devs[7] : 0);
+          id(ds_i).set_address(devs.size() > 8 ? devs[8] : 0);
+          id(ds_j).set_address(devs.size() > 9 ? devs[9] : 0);
+          id(ds_k).set_address(devs.size() > 10 ? devs[10] : 0);
+          id(ds_l).set_address(devs.size() > 11 ? devs[11] : 0);
+          id(ds_m).set_address(devs.size() > 12 ? devs[12] : 0);
+          id(ds_n).set_address(devs.size() > 13 ? devs[13] : 0);
+          id(ds_o).set_address(devs.size() > 14 ? devs[14] : 0);
+          id(ds_p).set_address(devs.size() > 15 ? devs[15] : 0);
+          id(ds_q).set_address(devs.size() > 16 ? devs[16] : 0);
+          id(ds_r).set_address(devs.size() > 17 ? devs[17] : 0);
+          id(ds_s).set_address(devs.size() > 18 ? devs[18] : 0);
+          id(ds_t).set_address(devs.size() > 19 ? devs[19] : 0);
+          id(ds_u).set_address(devs.size() > 20 ? devs[20] : 0);
+          id(ds_v).set_address(devs.size() > 21 ? devs[21] : 0);
+          id(ds_w).set_address(devs.size() > 22 ? devs[22] : 0);
+          id(ds_x).set_address(devs.size() > 23 ? devs[23] : 0);
+  - interval: 200ms
+    then:
+      - lambda: |-
+          static uint32_t last = 0;
+          static uint8_t idx = 0;
+          uint32_t iv = (uint32_t)(id(ds_update_interval).state * 1000);
+          if (iv < 200) iv = 200;
+          uint32_t now = millis();
+          if (last != 0 && (now - last) < iv) return;
+          last = now;
+          switch (idx) {
+            case 0: id(ds_a).update(); break;
+            case 1: id(ds_b).update(); break;
+            case 2: id(ds_c).update(); break;
+            case 3: id(ds_d).update(); break;
+            case 4: id(ds_e).update(); break;
+            case 5: id(ds_f).update(); break;
+            case 6: id(ds_g).update(); break;
+            case 7: id(ds_h).update(); break;
+            case 8: id(ds_i).update(); break;
+            case 9: id(ds_j).update(); break;
+            case 10: id(ds_k).update(); break;
+            case 11: id(ds_l).update(); break;
+            case 12: id(ds_m).update(); break;
+            case 13: id(ds_n).update(); break;
+            case 14: id(ds_o).update(); break;
+            case 15: id(ds_p).update(); break;
+            case 16: id(ds_q).update(); break;
+            case 17: id(ds_r).update(); break;
+            case 18: id(ds_s).update(); break;
+            case 19: id(ds_t).update(); break;
+            case 20: id(ds_u).update(); break;
+            case 21: id(ds_v).update(); break;
+            case 22: id(ds_w).update(); break;
+            case 23: id(ds_x).update(); break;
+          }
+          idx = (idx + 1) % 24;
+
+binary_sensor:
+  - platform: status
+    name: "Status"
