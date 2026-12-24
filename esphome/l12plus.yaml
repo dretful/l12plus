@@ -346,6 +346,8 @@ number:
       sorting_weight: 4
 
 esp32_ble_tracker:
+  scan_parameters:
+    continuous: false
   on_ble_advertise:
     - then:
         - lambda: |-
