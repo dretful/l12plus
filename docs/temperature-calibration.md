@@ -174,8 +174,13 @@ The template declares two numbers under **Controls**, both `initial_value: 0`
 
 | input | default | set to (proto f47f44) | meaning |
 |---|---|---|---|
-| PR Offset | 0 | −4.375 | offset added to the node's DS18B20 |
+| PR Offset | 0 | −4.375 | offset for DS slot 0 (auto-detect) |
 | SHT Coupling k | 0 | 0.065 | coupling coefficient for this build (0.095 before gluing) |
+
+`DS Offset 1` and `DS Offset 2` work the same way for slots 1 and 2; all three
+offsets are per probe, taken from the labelled short-ID sheet. With WS (or the
+batch checker) as a travelling reference, a node does not need a dedicated DS to
+be calibrated in its own room.
 
 Corrected values are published over the API, so HA history, statistics,
 automations, dashboards and the device web view all see the nett values; the raw

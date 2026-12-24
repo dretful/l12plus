@@ -374,7 +374,7 @@ Screenshot from the prototype: with the room lights on, the raw `luminance` byte
 
 The printed case attenuates the radar's light reading, so thresholds must be set on the **in-case** scale, not by copying an uncovered module's 0–255 numbers. See [docs/calibration.md](docs/calibration.md).
 
-Temperature, humidity and the DS18B20 are corrected by two per-node inputs. How the correction was derived, its 24-hour check (no gain error over air 18–21 °C, DS offsets constant) and the glued-build step test (k ≈ 0.065, down from 0.095) are in [docs/temperature-calibration.md](docs/temperature-calibration.md); the Visit page is described field by field in [docs/device-view.md](docs/device-view.md).
+Temperature, humidity and the DS18B20 are corrected by per-node inputs. Up to three DS probes can be attached: slot 0 auto-detects, slots 1 and 2 fill themselves on a 10 s rescan, each with its own offset and short-ID label — see [docs/temperature.md](docs/temperature.md). How the correction was derived, its 24-hour check (no gain error over air 18–21 °C, DS offsets constant) and the glued-build step test (k ≈ 0.065, down from 0.095) are in [docs/temperature-calibration.md](docs/temperature-calibration.md); the Visit page is described field by field in [docs/device-view.md](docs/device-view.md).
 
 ## Licence and credits
 

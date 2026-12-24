@@ -7,6 +7,12 @@ template. See [calibration.md](calibration.md) and
 [temperature-calibration.md](temperature-calibration.md) for what the readings
 were used for.
 
+The L12plus template itself uses the same `search()` + `set_address()` trick for
+**three** DS slots on its own node, with slot 0 as the auto-detect slot
+(`index: 0`); see [temperature.md](temperature.md), "DS slots on an L12plus
+node". This checker is for larger batches and for identifying probes before they
+are deployed.
+
 ## What it does
 
 - Puts **24** `dallas_temp` sensors (slots `A`…`X`) on one GPIO 1-Wire bus,

@@ -1,6 +1,22 @@
 # Temperature readings
 
-This node reports three temperatures: ESP chip (internal), SHT40 (in the vented chamber), and an optional external DS18B20. **Room Temperature** and **Relative Humidity** are corrected values; the ESP chip temperature is not.
+This node reports the ESP chip (internal), SHT40 (in the vented chamber), and up to three optional external DS18B20s. **Room Temperature** and **Relative Humidity** are corrected values; the ESP chip temperature is not.
+
+## DS slots on an L12plus node
+
+The template declares **three** `dallas_temp` slots and one 1-Wire bus on GPIO3:
+
+| slot | entity | offset input |
+|---|---|---|
+| 0 (auto-detect) | `DS18B20 Temperature` | **PR Offset** |
+| 1 | `DS18B20 1` | **DS Offset 1** |
+| 2 | `DS18B20 2` | **DS Offset 2** |
+
+**Slot 0 is the auto-detect slot** — `index: 0`, so it binds to the first DS18B20 found on the bus without you naming its address. A node with one probe therefore just works. Slots 1 and 2 use `index: 1` and `index: 2`; ESPHome requires an `index` (or `address`) on every sensor once more than one device is on the bus, so no slot is truly address-free in a multi-probe build. A 10 s `search()` + `set_address()` lambda rebinds all three, so plugging in another probe while the node is running fills the spare slots automatically — no reflash, no YAML edit. Empty slots read `unknown` with a harmless "Unable to select an address" warning.
+
+Because index order follows ROM codes and changes when probes are added or removed, each slot publishes its **short ID** (last 8 hex characters of the bound address) as a `DS ID 0/1/2` text sensor. Record readings against the short ID, never the slot number; the offsets belong to the address. Probes are read round-robin so three 1-Wire conversions don't bunch up in the loop.
+
+See [onewire-checker.md](onewire-checker.md) for the standalone multi-probe checker, and [wiring.md](wiring.md) for long leads.
 
 ## What is solid
 - The ESP chip runs much hotter than room air (for example ~43–53 °C). It is not an ambient reading; use it as a device-health/self-heating indicator, and as the power proxy in the correction below.
@@ -25,5 +41,5 @@ These are raw readings from before the correction was added. They show why the E
 ## Practical guidance
 - Use the corrected **Room Temperature** for room air; it is what Home Assistant sees in history, statistics, automations and dashboards.
 - Use **ESP Temperature** only as a device-health/self-heating indicator.
-- If you use a DS18B20, compare it against the corrected room temperature (same air, settled) and set **PR Offset** in Controls. The offset must be per node, because clone scatter does not transfer.
-- See [device-view.md](device-view.md) for where each field lives and how to set the two inputs.
+- If you attach a DS18B20, compare it against the corrected room temperature (same air, settled) and set its slot's offset in Controls (**PR Offset** for slot 0, **DS Offset 1/2** for the others). Offsets are per probe, because clone scatter does not transfer. WS is the travelling reference: bring it into the room for calibration rather than fitting a dedicated DS to every node.
+- See [device-view.md](device-view.md) for where each field lives and how to set the inputs.
