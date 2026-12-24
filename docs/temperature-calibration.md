@@ -119,18 +119,53 @@ a traceable reference these cannot be separated, so k is left at 0.095 rather
 than tuned to the anchor. If a node needs WS-anchored air exactly, both inputs
 are live: adjust **SHT Coupling k** or accept the residual as a constant offset.
 
+## The glued-build test
+
+The Ø5 mm divider cable hole was glued on 24 Dec 2026. The node rebooted during
+the operation (ESP chip briefly 29.4 °C) and the glue gun heated the chamber, so
+`raw−PR` peaked near +7 K and took ~30 min to settle to ~+2.4 K.
+
+A first step test failed: with the tracker's `continuous: true` default, turning
+**BLE Scan** off did not hold a scan stop — the scan restarted itself, ESP stayed
+45.4–46.4, and no step appeared. The package was changed to
+`esp32_ble_tracker: scan_parameters: continuous: false` (commit `e812e4d`) and
+reflashed; the switch still boots ON and starts the scan, but turning it off now
+holds. That restored the ~9–10 K no-flash heat lever.
+
+Equilibria (raw SHT recovered as `(1−k)·corrected + k·ESP` with the then-current
+k = 0.095):
+
+| state | raw SHT | ESP | PR | WS | raw−PR | ESP−PR |
+|---|---|---|---|---|---|---|
+| hot, BLE on | 23.000 | 53.4 | 20.25 | 18.9375 | +2.750 | 33.15 |
+| cool, BLE off | 22.111 | 44.4 | 20.0 | 18.75 | +2.111 | 24.40 |
+| hot again | 22.541 | 53.4 | 19.875 | 18.625 | +2.666 | 33.53 |
+
+`k = Δ(raw−air)/Δ(ESP−air)` gives **0.073** on the forward step and **0.061**
+on the reverse step: **k ≈ 0.065 ± 0.007** for the glued build. That is about a
+one-third reduction from the unglued 0.095 — the glue cut the ESP-side leak as
+intended. The steady-state ratios (0.083–0.087) looked closer to 0.095 because a
+constant ~0.4 K chamber-vs-PR air offset biases them upward; only the step
+removes that offset.
+
+With k left at 0.095 the corrected Room Temperature under-read by roughly 1 K.
+Setting **SHT Coupling k** to 0.065 restored the settled gap structure:
+`SHT−WS` ≈ +0.67 (the uncovered 12-hour watch's +0.66) and `SHT−PR` ≈ −0.58,
+with the corrected value again between the anchors. **PR Offset** stayed −4.375.
+
 ## What is and is not established
 
 - Established: k flat against dissipation over ESP−air 23–34 K and again near
   26 K; no gain error over air 18–21 °C; PR offset constant over ~3 K of air
   cooling and ~24 h; all DS family offsets fixed, not gain errors. See
   [The 24-hour check](#the-24-hour-check).
-- Pending: k after the Ø5 mm divider cable hole is glued. k is a lumped property
-  of *this build* (hole, divider, cable mass, venting, cardboard cover, chip
-  thermal resistance), so gluing the hole changes it. See
-  [calibration.md](calibration.md), "Re-measuring ... is still pending".
+- Established: k for the **glued** prototype is ~0.065, down from 0.095 unglued;
+  the glue changed the coupling, so k really is build-dependent. See
+  [The glued-build test](#the-glued-build-test). Each new enclosure needs its own
+  value rather than copying this one.
 - Not claimed: a calibrated/traceable room temperature, or behaviour outside
-  air 18–21 °C and ESP−air 23–34 K.
+  air 18–21 °C and ESP−air 23–34 K; a k value for any build other than the
+  glued prototype.
 
 ## Setting the values on a node
 
@@ -140,19 +175,21 @@ The template declares two numbers under **Controls**, both `initial_value: 0`
 | input | default | set to (proto f47f44) | meaning |
 |---|---|---|---|
 | PR Offset | 0 | −4.375 | offset added to the node's DS18B20 |
-| SHT Coupling k | 0 | 0.095 | coupling coefficient for this build |
+| SHT Coupling k | 0 | 0.065 | coupling coefficient for this build (0.095 before gluing) |
 
 Corrected values are published over the API, so HA history, statistics,
 automations, dashboards and the device web view all see the nett values; the raw
 readings are not exposed as separate entities. To recover the raw SHT from the
 corrected entity: `raw = (1−k)·corrected + k·ESP`. Setting k = 0 temporarily
-restores the raw SHT for a check, with no reflash. A ~+0.3 K residual against
-the WS anchor is expected with k = 0.095; see
-[The 24-hour check](#the-24-hour-check).
+restores the raw SHT for a check, with no reflash. The gap to the WS anchor
+depends on placement: ~+0.28 K in the cardboard-covered 24-hour run, ~+0.66 K
+in the uncovered 12-hour watch, and ~+0.67 K on the glued build at k = 0.065.
 
 The **BLE Scan** switch (Diagnostics) is the no-flash heat lever: off to cool the
-ESP, on to heat it again; it boots ON. Use it with the chamber settled and the
-pile at constant air to re-derive k after gluing the hole.
+ESP, on to heat it again; it boots ON. It only holds a cool step because the
+tracker declares `continuous: false`; with the default `continuous: true` the
+scan restarts itself and the lever does nothing. Use it with the chamber settled
+to re-derive k for a build.
 
 Values live in flash preferences, so they survive OTA reflashes and power loss.
 A full erase or a factory USB flash clears them, and renaming an entity in the

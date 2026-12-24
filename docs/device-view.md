@@ -60,7 +60,7 @@ power loss.
 | ESP Reset Reason | debug text sensor | last reset cause, e.g. "Reboot request from esphome.ota" | not settable |
 | Online | status binary sensor | API connection state | not settable |
 | Red Info Light | binary light on GPIO12 | board LED | toggle |
-| BLE Scan | template switch, boots ON | ON = continuous BLE scan (radar connects, ESP hotter); OFF = cool step with no reflash | toggle |
+| BLE Scan | template switch, boots ON | ON = continuous BLE scan (radar connects, ESP hotter); OFF = cool step with no reflash — the ~9–10 K heat lever used to derive k. The tracker declares `continuous: false` so the OFF state holds | toggle |
 
 There is no OTA group in the view: `web_server: ota: false` disables OTA through
 the regular web interface. Native OTA from Device Builder (package updates) is

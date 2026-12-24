@@ -142,8 +142,10 @@ the room (DS 27.1 °C vs Room 24.7 °C), as expected from case heat. Take
 isolation readings with the DS18B20 away from the case. A 24-hour run with air
 18–21 °C found k stable and every DS family offset fixed rather than a gain
 error; see [temperature-calibration.md](temperature-calibration.md), "The
-24-hour check". Re-measuring after the Ø5 mm divider cable hole is glued is
-still pending: k is a property of this build, so gluing the hole changes it.
+24-hour check". The Ø5 mm divider cable hole was glued on 24 Dec 2026 and the
+step test repeated: k fell from 0.095 to ~0.065, confirming k is a property of
+this build. See [temperature-calibration.md](temperature-calibration.md), "The
+glued-build test".
 
 For the batch checker used to compare many DS18B20 probes in one air mass —
 24 index-based slots, stable addresses, short IDs and the finger-heating
