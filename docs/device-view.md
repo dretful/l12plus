@@ -22,7 +22,7 @@ from `esphome/addons.js` (see README, "Web view add-on file").
 | Light Level | template text sensor from the word ladder | the readable word (e.g. Gloaming) chosen from `luminance` | ladder lives in the template |
 | Room Temperature | SHT40 temperature, corrected by a lambda using `SHT Coupling k` and the ESP chip | **room air**, not the chip and not the raw SHT40; see [temperature-calibration.md](temperature-calibration.md) | set `SHT Coupling k` |
 | Relative Humidity | SHT40 humidity, `rh_correction` to the corrected temperature | RH at room temperature; derived, not independent | follows `SHT Coupling k` |
-| DS18B20 Temperature | `dallas_temp` slot 0 (auto-detect, `index: 0`) with an `offset` filter from `PR Offset` | external probe, corrected to its own offset; binds to the first device on the bus | set `PR Offset` |
+| DS18B20 0 | `dallas_temp` slot 0 (auto-detect, `index: 0`) with an `offset` filter from `DS Offset 0` | external probe, corrected to its own offset; binds to the first device on the bus | set `DS Offset 0` |
 | DS18B20 1 / DS18B20 2 | `dallas_temp` slots 1 and 2, `offset` filters from `DS Offset 1/2` | extra probes, filled automatically by the 10 s rebind; `unknown` when absent | set `DS Offset 1/2` |
 
 Unknown values on a bare board are expected: see the boot hardware check below.
@@ -45,8 +45,7 @@ Engineering frames come from the BLE boot enable writes described in
 |---|---|---|---|
 | Log Interval | template number, 1–60 s, default 60 s, restored | rate limit for the `Presence: ... \| Light: ...` log line | slider; click and hold the value for precise entry |
 | ESP Reboot | restart button | reboots the node | press |
-| PR Offset | template number, −10…10 K, step 0.0625, restored | offset for DS slot 0; `0` = uncorrected | slider; see [temperature-calibration.md](temperature-calibration.md) |
-| DS Offset 1 / DS Offset 2 | template numbers, −10…10 K, step 0.0625, restored | offsets for DS slots 1 and 2, per probe | slider |
+| DS Offset 0 / 1 / 2 | template numbers, −10…10 K, step 0.0625, restored | offset for the matching DS slot, per probe; `0` = uncorrected | slider; see [temperature-calibration.md](temperature-calibration.md) |
 | SHT Coupling k | template number, 0…0.3, step 0.001, restored | coupling coefficient for this build; `0` = raw SHT40 | slider; see [temperature-calibration.md](temperature-calibration.md) |
 
 All calibration inputs default to 0, so an uncalibrated node passes its raw

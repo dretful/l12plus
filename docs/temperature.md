@@ -8,7 +8,7 @@ The template declares **three** `dallas_temp` slots and one 1-Wire bus on GPIO3:
 
 | slot | entity | offset input |
 |---|---|---|
-| 0 (auto-detect) | `DS18B20 Temperature` | **PR Offset** |
+| 0 (auto-detect) | `DS18B20 0` | **DS Offset 0** |
 | 1 | `DS18B20 1` | **DS Offset 1** |
 | 2 | `DS18B20 2` | **DS Offset 2** |
 
@@ -28,7 +28,7 @@ See [onewire-checker.md](onewire-checker.md) for the standalone multi-probe chec
 ## What is not a calibrated "room temperature"
 - No sensor here is a calibrated/traceable reference. The SHT40 is typically accurate to about ±0.2 °C (by spec), so it is the best reference on this node, but that is not a calibration certificate.
 - The air anchor was chosen by agreement of many DS18B20 probes, not a lab thermometer; the coupling coefficient is conditional on that choice.
-- DS18B20 sensors (especially cheap/clone parts) can disagree by more than their ±0.5 °C spec. In one test, two DS18B20s in the same spot (settled) read 20.88 °C and 26.31 °C while the SHT40 read 24.04 °C. Treat a DS18B20 as a second point, not a reference; give each node its own **PR Offset**.
+- DS18B20 sensors (especially cheap/clone parts) can disagree by more than their ±0.5 °C spec. In one test, two DS18B20s in the same spot (settled) read 20.88 °C and 26.31 °C while the SHT40 read 24.04 °C. Treat a DS18B20 as a second point, not a reference; give each probe its own offset (**DS Offset 0/1/2**).
 - A Wiser TRV head in the same room tracked the same shape but with a moving offset (a TRV head can read warm while radiators fire, and placement/lag differ), so it is not a 1:1 room-air reference either.
 
 ## Prototype example (one spot, one moment)
@@ -41,5 +41,5 @@ These are raw readings from before the correction was added. They show why the E
 ## Practical guidance
 - Use the corrected **Room Temperature** for room air; it is what Home Assistant sees in history, statistics, automations and dashboards.
 - Use **ESP Temperature** only as a device-health/self-heating indicator.
-- If you attach a DS18B20, compare it against the corrected room temperature (same air, settled) and set its slot's offset in Controls (**PR Offset** for slot 0, **DS Offset 1/2** for the others). Offsets are per probe, because clone scatter does not transfer. WS is the travelling reference: bring it into the room for calibration rather than fitting a dedicated DS to every node.
+- If you attach a DS18B20, compare it against the corrected room temperature (same air, settled) and set its slot's offset in Controls (**DS Offset 0/1/2** by slot). Offsets are per probe, because clone scatter does not transfer. WS is the travelling reference: bring it into the room for calibration rather than fitting a dedicated DS to every node.
 - See [device-view.md](device-view.md) for where each field lives and how to set the inputs.

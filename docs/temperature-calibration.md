@@ -151,7 +151,7 @@ removes that offset.
 With k left at 0.095 the corrected Room Temperature under-read by roughly 1 K.
 Setting **SHT Coupling k** to 0.065 restored the settled gap structure:
 `SHT−WS` ≈ +0.67 (the uncovered 12-hour watch's +0.66) and `SHT−PR` ≈ −0.58,
-with the corrected value again between the anchors. **PR Offset** stayed −4.375.
+with the corrected value again between the anchors. **DS Offset 0** stayed −4.375.
 
 ## What is and is not established
 
@@ -169,12 +169,12 @@ with the corrected value again between the anchors. **PR Offset** stayed −4.37
 
 ## Setting the values on a node
 
-The template declares two numbers under **Controls**, both `initial_value: 0`
-(pass-through) and `restore_value: true`:
+The template declares five calibration numbers under **Controls**, all
+`initial_value: 0` (pass-through) and `restore_value: true`:
 
 | input | default | set to (proto f47f44) | meaning |
 |---|---|---|---|
-| PR Offset | 0 | −4.375 | offset for DS slot 0 (auto-detect) |
+| DS Offset 0 | 0 | −4.375 | offset for DS slot 0 (auto-detect) |
 | SHT Coupling k | 0 | 0.065 | coupling coefficient for this build (0.095 before gluing) |
 
 `DS Offset 1` and `DS Offset 2` work the same way for slots 1 and 2; all three

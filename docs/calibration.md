@@ -133,8 +133,8 @@ a source is close, and 113–137 with the same byte out of the case.
 The SHT40 sits in the heat-isolated chamber; the DS18B20 is on a 1 m wire away
 from case heat. Their difference was one of the checks that established the
 ESP → SHT40 coupling: see [temperature-calibration.md](temperature-calibration.md)
-for the setup, the coefficient k, the choice of air anchor and the per-node
-**PR Offset**.
+for the setup, the coefficient k, the choice of air anchor and the per-probe
+**DS Offset 0**.
 
 Measured before relocation: SHT40 **24.23 °C**, DS18B20 **23.25 °C**, ESP chip
 **51.40 °C**. Moving the DS18B20 to ~5 cm from the case made it read warmer than
