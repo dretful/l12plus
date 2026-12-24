@@ -15,7 +15,7 @@ esphome:
   name_add_mac_suffix: true
   project:
     name: dretful.l12plus
-    version: "1.2.0"
+    version: "1.3.0"
   on_boot:
     - priority: -100
       then:
@@ -96,6 +96,33 @@ text_sensor:
     web_server:
       sorting_group_id: grp_key
       sorting_weight: 0
+  - platform: template
+    name: "DS ID 0"
+    id: ds_id_0
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: never
+    web_server:
+      sorting_group_id: grp_diagnostics
+      sorting_weight: 8
+  - platform: template
+    name: "DS ID 1"
+    id: ds_id_1
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: never
+    web_server:
+      sorting_group_id: grp_diagnostics
+      sorting_weight: 9
+  - platform: template
+    name: "DS ID 2"
+    id: ds_id_2
+    icon: mdi:identifier
+    entity_category: diagnostic
+    update_interval: never
+    web_server:
+      sorting_group_id: grp_diagnostics
+      sorting_weight: 10
 
 binary_sensor:
   - platform: status
@@ -249,9 +276,10 @@ sensor:
   - platform: dallas_temp
     name: DS18B20 Temperature
     id: ds_temp
+    index: 0
     filters:
       - offset: !lambda return id(pr_offset).state;
-    update_interval: 60s
+    update_interval: never
     web_server:
       sorting_group_id: grp_key
       sorting_weight: 6
@@ -265,6 +293,55 @@ sensor:
               - 'id(room_temp).state'
               - 'id(humidity).state'
               - 'id(ds_temp).state'
+  - platform: dallas_temp
+    name: "DS18B20 1"
+    id: ds_1
+    index: 1
+    filters:
+      - offset: !lambda return id(ds_offset_1).state;
+    update_interval: never
+    web_server:
+      sorting_group_id: grp_key
+      sorting_weight: 9
+  - platform: dallas_temp
+    name: "DS18B20 2"
+    id: ds_2
+    index: 2
+    filters:
+      - offset: !lambda return id(ds_offset_2).state;
+    update_interval: never
+    web_server:
+      sorting_group_id: grp_key
+      sorting_weight: 10
+
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          id(ow_bus).search();
+          auto &devs = id(ow_bus).get_devices();
+          id(ds_temp).set_address(devs.size() > 0 ? devs[0] : 0);
+          id(ds_1).set_address(devs.size() > 1 ? devs[1] : 0);
+          id(ds_2).set_address(devs.size() > 2 ? devs[2] : 0);
+          char buf[9];
+          for (uint8_t i = 0; i < 3; i++) {
+            uint64_t a = devs.size() > i ? devs[i] : 0;
+            snprintf(buf, sizeof(buf), "%08llx", (unsigned long long) (a & 0xFFFFFFFFULL));
+            std::string s = a ? std::string(buf) : std::string("none");
+            if (i == 0) id(ds_id_0).publish_state(s);
+            else if (i == 1) id(ds_id_1).publish_state(s);
+            else id(ds_id_2).publish_state(s);
+          }
+  - interval: 20s
+    then:
+      - lambda: |-
+          static uint8_t idx = 0;
+          switch (idx) {
+            case 0: id(ds_temp).update(); break;
+            case 1: id(ds_1).update(); break;
+            case 2: id(ds_2).update(); break;
+          }
+          idx = (idx + 1) % 3;
 
 light:
   - platform: status_led
@@ -344,6 +421,34 @@ number:
     web_server:
       sorting_group_id: grp_controls
       sorting_weight: 4
+  - platform: template
+    name: "DS Offset 1"
+    id: ds_offset_1
+    min_value: -10
+    max_value: 10
+    step: 0.0625
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    unit_of_measurement: "K"
+    icon: mdi:thermometer-alert
+    web_server:
+      sorting_group_id: grp_controls
+      sorting_weight: 5
+  - platform: template
+    name: "DS Offset 2"
+    id: ds_offset_2
+    min_value: -10
+    max_value: 10
+    step: 0.0625
+    initial_value: 0
+    optimistic: true
+    restore_value: true
+    unit_of_measurement: "K"
+    icon: mdi:thermometer-alert
+    web_server:
+      sorting_group_id: grp_controls
+      sorting_weight: 6
 
 esp32_ble_tracker:
   scan_parameters:
@@ -400,6 +505,7 @@ i2c:
 
 one_wire:
   - platform: gpio
+    id: ow_bus
     pin: GPIO3
 
 uart:
