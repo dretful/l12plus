@@ -224,11 +224,11 @@ sensor:
                   v < 13 ? "Gloaming" :
                   v < 29 ? "Lamplit" :
                   v < 37 ? "Leaden" :
-                  v < 61 ? "Overcast" :
-                  v < 101 ? "Hazy" :
-                  v < 151 ? "Bright" :
-                  v < 201 ? "Sunny" :
-                  v < 233 ? "Glorious" : "Blazing";
+                  v < 81 ? "Overcast" :
+                  v < 136 ? "Hazy" :
+                  v < 191 ? "Bright" :
+                  v < 231 ? "Sunny" :
+                  v < 254 ? "Glorious" : "Blazing";
               if (last != w) {
                 last = w;
                 id(light_level).publish_state(w);

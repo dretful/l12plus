@@ -95,17 +95,28 @@ observed on the installed node.
 
 | word | byte | basis |
 |---|---|---|
-| Stygian | 0–1 | measured — 13 Dec night, blinds closed, outside 0 lx |
-| Rushlight | 2–6 | observed — first seconds of the blind-open ramp |
-| Gloaming | 7–12 | observed — blind-open ramp, 08:45:25–29 |
+| Stygian | 0–1 | measured — 13 Dec night, blinds closed, outside 0 lx; dominates every night |
+| Rushlight | 2–6 | observed — blind-open ramp; 24 Dec 08:00 mean 2.6, 16:00 mean 6.2 |
+| Gloaming | 7–12 | observed — blind-open ramp 08:45:25–29; 25 Dec 09:03–09:07 readings 9 |
 | Lamplit | 13–28 | measured — room lights 14–20 both evenings; also 08:45–08:47 |
-| Leaden | 29–36 | observed — briefly passed on the morning ramp |
-| Overcast | 37–60 | measured — 59.5 @ 5,056 lx; 13 Dec 09:00 hour, 40–101 |
-| Hazy | 61–100 | measured — 76.9 @ 6,148 lx; 13 Dec 09:00 hour mean 77 |
-| Bright | 101–150 | measured — 122/129/147/138 @ 9.4–12.1k lx; 13 Dec 10:00 and 14:00 hours |
-| Sunny | 151–200 | measured — 13 Dec 11:00 hour, 186 (148–226) |
-| Glorious | 201–232 | measured — 13 Dec 12:00 hour, 208 (185–255) |
-| Blazing | 233–255 | measured — 12:56–13:00 mean 251.6, and 255 at 13:31:56 |
+| Leaden | 29–36 | observed — briefly passed on the morning ramp; 24 Dec 14:58 readings 32–34 |
+| Overcast | 37–80 | measured — 59.5 @ 5,056 lx; 13 Dec 09:00 hour 40–101; 24 Dec 09:00 mean 42, 14:00 mean 60; 25 Dec 09:00 mean 68 |
+| Hazy | 81–135 | measured — 24 Dec 12:00 mean 133 (82–181), 13:00 mean 115; 25 Dec 09:00 hour max 133 |
+| Bright | 136–190 | measured — 25 Dec 10:00 hour mean 144.5 (104–197); 24 Dec 13:00 max 192 |
+| Sunny | 191–230 | measured — 25 Dec 12:00–12:10 mean 213.6 (185–233); 25 Dec 11:00 hour mean 197 |
+| Glorious | 231–253 | observed — 13 Dec 12:56–13:00 clipping run 249–255; 25 Dec 11:19 253 and 12:07 233 |
+| Blazing | 254–255 | measured — 255 at 13:31:56 on 13 Dec (direct winter sun); clipping only |
+
+**Threshold refinement (25 Dec 2026):** the eleven words are unchanged; only the
+edges moved. A two-day occupancy check (24–25 Dec, no cardboard cover) showed
+sustained daylight concentrated in the middle bytes (~40–200), with the top two
+bands reached only by passing bright patches — 24 Dec never exceeded 192, and on
+25 Dec just three readings hit 253. So the middle bands were widened, the bright
+bands pushed higher and narrowed, and **Blazing** cut to the two clipping values.
+Widths now form a bell curve (2, 5, 6, 16, 8, 44, 55, 55, 40, 23, 2). Under these
+edges the overcast "Glorious" at byte 221 becomes **Sunny**, and 253 becomes
+**Glorious**; only true clipping fires **Blazing**. The clear-afternoon comparison
+and a week of data are still owed before treating the top edges as final.
 
 The low words are pre-electric — rushlight, gloaming, lamplit — because there is
 nothing at that end of the scale worth measuring precisely. From `Leaden` up the
