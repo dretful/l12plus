@@ -115,8 +115,15 @@ bands reached only by passing bright patches — 24 Dec never exceeded 192, and 
 bands pushed higher and narrowed, and **Blazing** cut to the two clipping values.
 Widths now form a bell curve (2, 5, 6, 16, 8, 44, 55, 55, 40, 23, 2). Under these
 edges the overcast "Glorious" at byte 221 becomes **Sunny**, and 253 becomes
-**Glorious**; only true clipping fires **Blazing**. The clear-afternoon comparison
-and a week of data are still owed before treating the top edges as final.
+**Glorious**; only true clipping fires **Blazing**. The top edges are **provisional
+until a high-summer comparison**: judge them at the afternoon window when the sun
+comes over the room, not at midday. In high summer the rooms are in the shade at
+midday, so outside lux peaks while the in-case byte can be low — the 13 Dec
+precedent is outside 28,943 lx at 13:00–14:00 while the byte fell 208 → 180 as the
+sun moved off the window. The point of the node is to fire the shades when the room
+is hot and incoming light will make it hotter, so that summer afternoon is the
+condition the top bands have to describe correctly. A one-week winter review comes
+first; a high-summer review is still owed.
 
 The low words are pre-electric — rushlight, gloaming, lamplit — because there is
 nothing at that end of the scale worth measuring precisely. From `Leaden` up the
