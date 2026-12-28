@@ -125,6 +125,30 @@ is hot and incoming light will make it hotter, so that summer afternoon is the
 condition the top bands have to describe correctly. A one-week winter review comes
 first; a high-summer review is still owed.
 
+**Sun check (25–27 Dec 2026):** the first sunny days after the refinement show
+that clipping is a **local-patch effect, not a sky-brightness condition**.
+
+| day | sky | peak in-case byte | top word |
+|---|---|---|---|
+| 25 Dec | cloudy; outside max 24,191 lx (12:00) | **255** at 12:30 | **Blazing** |
+| 26 Dec | cloudy; outside mean 5,685 / max 14,111 lx at 14:00, irradiance max 118 | **255** at 14:36 (2 readings) | **Blazing** |
+| 27 Dec | sunniest; 24,233 lx and 202 W/m² at 11:00 | **241** at 11:53 | **Glorious** — no Blazing |
+
+So **Blazing** fired on two cloudy days from passing bright patches, and did not
+fire on the genuinely sunny day. The 13 Dec basis that tied it to direct winter
+sun was one clipping event, not a condition; the 2-wide band still does its job
+(clipping only), but the word no longer reliably means "direct sun". For the
+shades purpose this is defensible: a bright patch on the sensor is incoming light
+that will make a hot room hotter, and on 27 Dec the words climbed Bright → Sunny →
+Glorious as the sun reached the room.
+
+Broken cloud also makes the word chatter: 23 changes in 15 min on 27 Dec
+(11:45–12:00) and 32 in 30 min on 25 Dec (12:30–13:00). That is acceptable for a
+band selector; a future shades automation should use a duration condition rather
+than ladder hysteresis. The afternoon sun-over comparison is still owed — on
+27 Dec the peak was late morning/midday and the byte fell 170 → 63 → 16 after
+12:00 as outside dropped 24k → 6.4k → 1.8k lx.
+
 The low words are pre-electric — rushlight, gloaming, lamplit — because there is
 nothing at that end of the scale worth measuring precisely. From `Leaden` up the
 words are the ones a forecast would use, and that is deliberate: "bright" against
