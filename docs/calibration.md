@@ -60,8 +60,10 @@ broadly track — a horizontal outdoor sensor at a weather station, a small patc
 of room behind a blind, and no fixed relationship between them.
 
 **Clipping.** 12:56–13:00 read 249–255 (mean 251.6), and 255 again at 13:31:56.
-Direct winter sun saturates the byte, so the brightest part of the day is
-censored, not measured.
+On 13 Dec that was direct winter sun, but a passing bright patch can saturate
+the byte on cloudy days too (see the 25–27 Dec sun check below): clipping is a
+local-light effect, not a measure of sky brightness. Once at 255 the brightest
+conditions are censored, not measured.
 
 ## Corroboration: 12 December 2026
 
