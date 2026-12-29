@@ -25,10 +25,12 @@ Project photographs taken for this repo, shown in the "Build photos" section of
 | `case-base-usb.jpg` | outside of the lid: two-column vent grid and USB lead |
 | `case-internals.jpg` | inside: double-wall divider, SHT40 chamber, ESP32-C3, LD2412 |
 | `case-lid-vents.jpg` | the lid again, showing its vent grid |
+| `case-jlc3dp-assembled.jpg` | JLC3DP-printed case made up: ESP32-C3 on the eight raised clips, double-wall divider, SHT40 chamber |
 
-The original iPhone `IMG_121*.HEIC` masters are kept locally as source files and
-are not published; the four `case-*.jpg` files are 1000 px JPEG conversions of
-them.
+The original iPhone `IMG_121*.HEIC` masters and `IMG_1268.HEIC` are kept locally
+as source files and are not published; the `case-*.jpg` files are 1000 px JPEG
+conversions of them (four from the `IMG_121*` set, `case-jlc3dp-assembled.jpg`
+from `IMG_1268.HEIC`).
 
 `visit-page-light-level.png` is a screenshot of the ESPHome web server (Visit
 page) showing the **Light Level** word entity, the grouped entity layout, both
