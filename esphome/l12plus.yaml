@@ -83,6 +83,28 @@ text_sensor:
         sorting_group_id: grp_diagnostics
         sorting_weight: 5
   - platform: template
+    name: "ESP Uptime (formatted)"
+    id: uptime_formatted
+    icon: mdi:timer-outline
+    update_interval: 60s
+    lambda: |-
+      uint64_t t = (uint64_t) id(uptime_seconds).state;
+      uint64_t y = t / 31536000ULL; t %= 31536000ULL;
+      uint64_t mo = t / 2592000ULL; t %= 2592000ULL;
+      uint64_t d = t / 86400ULL; t %= 86400ULL;
+      uint64_t h = t / 3600ULL; t %= 3600ULL;
+      uint64_t mi = t / 60ULL;
+      uint64_t s = t % 60ULL;
+      char buf[64];
+      snprintf(buf, sizeof(buf), "%lluy %llumo %llud %lluh %llumin %llus",
+               (unsigned long long) y, (unsigned long long) mo,
+               (unsigned long long) d, (unsigned long long) h,
+               (unsigned long long) mi, (unsigned long long) s);
+      return std::string(buf);
+    web_server:
+      sorting_group_id: grp_diagnostics
+      sorting_weight: 11
+  - platform: template
     name: "Light Level"
     id: light_level
     icon: mdi:weather-sunny
@@ -162,6 +184,7 @@ sensor:
       sorting_weight: 0
   - platform: uptime
     name: ESP Uptime
+    id: uptime_seconds
     update_interval: 60s
     web_server:
       sorting_group_id: grp_diagnostics
